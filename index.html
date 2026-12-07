@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop 2Market — Farm-Direct Agricultural Marketplace</title>
+  <meta name="description" content="Crop 2Market connects verified farmers directly with customers. Shop farm-fresh Fruits, Vegetables, Grains, Pulses, Spices, Dry Fruits, Dairy & Honey, and Organic Oils & Seeds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Announcement Bar -->
+  <div class="top-banner">
+    <div class="container top-banner-inner">
+      <span data-i18n="topBanner">🌾 <strong>100% Farm-Direct:</strong> Zero middlemen. Farmers keep up to 88% of every sale.</span>
+      <div class="top-banner-actions">
+        <span class="promo-pill" data-i18n="promoBanner">Use <code>FRESH10</code> for 10% off</span>
+        <select id="langSelect" class="lang-select" aria-label="Select Language" title="Language / భాష / भाषा">
+          <option value="en">🌐 English</option>
+          <option value="te">🌐 తెలుగు</option>
+          <option value="hi">🌐 हिन्दी</option>
+          <option value="ta">🌐 தமிழ்</option>
+          <option value="kn">🌐 ಕನ್ನಡ</option>
+          <option value="ml">🌐 മലയാളം</option>
+          <option value="mr">🌐 मराठी</option>
+          <option value="gu">🌐 ગુજરાતી</option>
+          <option value="pa">🌐 ਪੰਜਾਬੀ</option>
+        </select>
+        <button id="currencyToggleBtn" class="currency-btn" type="button" title="Switch Currency">
+          <span id="currencyLabel">₹ INR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" id="brandLogo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#1B4332"/>
+            <path d="M18 28V15" stroke="#95D5B2" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 19C18 13.5 13 10 8.5 10.5C8.5 15.5 12 19 18 19Z" fill="#52B788"/>
+            <path d="M18 16C18 10.5 23.5 7.5 27.5 8.5C27.5 13.5 23.5 16.5 18 16Z" fill="#F59E0B"/>
+            <circle cx="18" cy="28" r="2.2" fill="#F59E0B"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Crop <span>2Market</span></strong>
+          <small data-i18n="brandTag">Direct Farm-to-Table</small>
+        </span>
+      </a>
+
+      <!-- Global Search -->
+      <form class="nav-search" id="navSearchForm" role="search">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="globalSearchInput"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Search mangoes, basmati, turmeric, farm name..."
+          autocomplete="off"
+          aria-label="Search agricultural products"
+        />
+        <button type="submit" class="search-submit-btn" data-i18n="searchBtn">Search</button>
+      </form>
+
+      <!-- Desktop Nav Links & Actions -->
+      <nav class="nav-links" id="navLinks">
+        <button type="button" class="nav-link active" data-view="storefront" id="navStoreBtn" data-i18n="navMarketplace">Marketplace</button>
+        <button type="button" class="nav-link" id="navFarmersBtn" data-i18n="navFarmers">Our Farmers</button>
+        <button type="button" class="nav-link" id="navTrackBtn" data-i18n="navTrack">Track Order</button>
+
+        <div class="nav-auth-area" id="navAuthArea">
+          <button type="button" class="btn btn-outline btn-sm" id="openAuthBtn">Login / Register</button>
+        </div>
+
+        <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Open Shopping Cart">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-label" data-i18n="navCart">Cart</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <div class="mobile-controls">
+        <button type="button" class="cart-trigger mobile-cart-btn" id="mobileCartBtn" aria-label="Open Shopping Cart">
+          🛒 <span class="cart-badge" id="mobileCartBadge">0</span>
+        </button>
+        <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search & Drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+      <form class="mobile-search" id="mobileSearchForm">
+        <input type="search" id="mobileSearchInput" placeholder="Search fresh produce, grains, spices..." />
+        <button type="submit" class="btn btn-primary btn-sm">Go</button>
+      </form>
+      <div class="mobile-nav-items">
+        <button type="button" class="mobile-nav-btn" data-action="store">🌿 Marketplace</button>
+        <button type="button" class="mobile-nav-btn" data-action="farmers">👨‍🌾 Meet Our Farmers</button>
+        <button type="button" class="mobile-nav-btn" data-action="track">📍 Track Order Map</button>
+        <button type="button" class="mobile-nav-btn" id="mobileAuthBtn">🔐 Login / Register</button>
+        <button type="button" class="mobile-nav-btn hidden" id="mobileDashBtn">📊 Open Dashboard</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       VIEW 1: MAIN MARKETPLACE STOREFRONT
+  ========================================================== -->
+  <main id="storefrontView" class="view-section active">
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="hero-motion-bg" aria-hidden="true">
+        <div class="hero-bg-photo" id="heroBgPhoto"></div>
+        <div class="hero-sunbeams"></div>
+        <div class="hero-bg-scrim"></div>
+        <div class="hero-particles">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="hero-crops-horizon"></div>
+        <div class="hero-tricolor-ribbon"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <!-- Hero Left Spacer: Lets full-width farmer & bullocks banner show clearly on left -->
+        <div class="hero-left-spacer" aria-hidden="true"></div>
+
+        <div class="hero-content">
+          <h1 data-i18n="heroTitle">Farm-Fresh Harvests, Direct From Soil to Your Table</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Connect directly with verified Indian &amp; global farmers. Shop sun-ripened fruits, crisp daily vegetables, aged grains, unpolished pulses, and single-origin spices with zero middlemen.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#catalogSection" class="btn btn-hero-shop btn-lg" data-i18n="heroShopNow">Shop Now →</a>
+            <button type="button" class="btn btn-hero-sell btn-lg" id="heroBecomeSellerBtn" data-i18n="heroSellCrop">🌾 Sell Your Crop</button>
+            <button type="button" class="btn btn-hero-track btn-lg" id="heroTrackOrderBtn" data-i18n="heroTrackOrder">📍 Track Order</button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong id="heroProductCount">128+</strong>
+              <span data-i18n="statProducts">Farm Products</span>
+            </div>
+            <div class="stat-item">
+              <strong>8</strong>
+              <span data-i18n="statCategories">Fresh Categories</span>
+            </div>
+            <div class="stat-item">
+              <strong>88%</strong>
+              <span data-i18n="statFarmersShare">Goes to Farmers</span>
+            </div>
+            <div class="stat-item">
+              <strong>4.9★</strong>
+              <span data-i18n="statQuality">Verified Quality</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Right Edge: Large Bold Vertical J A I K I S H A N (No Borders) -->
+      <div class="hero-jk-vertical" id="heroJkVertical" aria-label="JAI KISHAN">
+        <span class="jk-l jk-saffron" style="--i:0">J</span>
+        <span class="jk-l jk-saffron" style="--i:1">A</span>
+        <span class="jk-l jk-saffron" style="--i:2">I</span>
+        <span class="jk-v-gap" aria-hidden="true"></span>
+        <span class="jk-l jk-white" style="--i:3">K</span>
+        <span class="jk-l jk-white" style="--i:4">I</span>
+        <span class="jk-l jk-white" style="--i:5">S</span>
+        <span class="jk-l jk-green" style="--i:6">H</span>
+        <span class="jk-l jk-green" style="--i:7">A</span>
+        <span class="jk-l jk-green" style="--i:8">N</span>
+      </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip">
+      <div class="container trust-grid">
+        <div class="trust-card">
+          <span class="trust-icon">🚜</span>
+          <div>
+            <strong data-i18n="trust1Title">Zero Middlemen</strong>
+            <p data-i18n="trust1Desc">Direct farm-gate pricing &amp; fair farmer payouts</p>
+          </div>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon">🌱</span>
+          <div>
+            <strong data-i18n="trust2Title">100% Traceable Origin</strong>
+            <p data-i18n="trust2Desc">Every pack lists farm, region &amp; harvest date</p>
+          </div>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon">🗺️</span>
+          <div>
+            <strong data-i18n="trust3Title">Live GPS Map Tracking</strong>
+            <p data-i18n="trust3Desc">Follow your produce from farm to doorstep</p>
+          </div>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon">🔒</span>
+          <div>
+            <strong data-i18n="trust4Title">Secure Online Payment</strong>
+            <p data-i18n="trust4Desc">UPI, Cards, Net Banking &amp; Wallet supported</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Visual Strip -->
+    <section class="categories-section" id="categoriesSection">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="catKicker">Browse By Harvest</span>
+            <h2 data-i18n="catTitle">Explore 8 Farm-Direct Categories</h2>
+          </div>
+          <p class="section-desc" data-i18n="catDesc">16+ curated products in every category — freshly stocked by verified farms.</p>
+        </div>
+        <div class="category-cards-grid" id="categoryCardsGrid">
+          <!-- Dynamically rendered category cards -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Product Catalog & Filters -->
+    <section class="catalog-section" id="catalogSection">
+      <div class="container">
+        <div class="catalog-header">
+          <div>
+            <span class="section-kicker" data-i18n="catalogKicker">Fresh Marketplace</span>
+            <h2 id="catalogHeading">All Farm Products</h2>
+          </div>
+          <div class="catalog-summary" id="catalogSummary">Showing 128 products</div>
+        </div>
+
+        <!-- Category Pill Bar -->
+        <div class="category-pills" id="categoryPills" role="tablist" aria-label="Product Categories">
+          <!-- Dynamically rendered -->
+        </div>
+
+        <!-- Filter & Sort Toolbar -->
+        <div class="filter-toolbar">
+          <div class="filter-group">
+            <label class="toggle-chip">
+              <input type="checkbox" id="organicOnlyFilter" />
+              <span data-i18n="organicOnly">🌿 Certified Organic Only</span>
+            </label>
+            <div class="select-wrap">
+              <label for="originFilter" data-i18n="originLabel">Origin:</label>
+              <select id="originFilter">
+                <option value="all">All Regions</option>
+              </select>
+            </div>
+            <div class="price-filter-wrap">
+              <label for="maxPriceFilter"><span data-i18n="maxPriceLabel">Max Price:</span> <strong id="maxPriceValue">All</strong></label>
+              <input type="range" id="maxPriceFilter" min="50" max="3000" step="50" value="3000" />
+            </div>
+          </div>
+
+          <div class="sort-group">
+            <label for="sortSelect" data-i18n="sortByLabel">Sort by:</label>
+            <select id="sortSelect">
+              <option value="featured" data-i18n="sortFeatured">Featured Harvest</option>
+              <option value="price-asc" data-i18n="sortPriceAsc">Price: Low to High</option>
+              <option value="price-desc" data-i18n="sortPriceDesc">Price: High to Low</option>
+              <option value="rating-desc" data-i18n="sortRatingDesc">Highest Rated</option>
+              <option value="name-asc" data-i18n="sortNameAsc">Name: A to Z</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetFiltersBtn" data-i18n="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid">
+          <!-- Dynamically rendered product cards -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="catalogEmptyState">
+          <div class="empty-icon">🌾</div>
+          <h3>No matching farm produce found</h3>
+          <p>Try clearing some filters or searching for another crop, spice, or region.</p>
+          <button type="button" class="btn btn-primary" id="clearAllSearchBtn">Show All Products</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar" id="paginationBar"></div>
+      </div>
+    </section>
+
+    <!-- Featured Farmers Spotlight -->
+    <section class="farmers-section" id="farmersSection">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="farmersKicker">Direct Partnerships</span>
+            <h2 data-i18n="farmersTitle">Meet Our Verified Farmers &amp; Growers</h2>
+          </div>
+          <button type="button" class="btn btn-outline" id="registerFarmerCta" data-i18n="joinFarmerBtn">Join as a Farmer →</button>
+        </div>
+        <div class="farmers-grid" id="farmersGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: BUYER DASHBOARD
+  ========================================================== -->
+  <section id="buyerDashboardView" class="view-section dashboard-section hidden">
+    <div class="container">
+      <div class="dashboard-topbar">
+        <div>
+          <span class="role-pill role-buyer">🛒 Buyer Account</span>
+          <h1 id="buyerWelcomeHeading">Welcome Back</h1>
+          <p class="dash-subtitle">Manage your farm-direct orders, live map deliveries, wishlist, and address.</p>
+        </div>
+        <div class="dash-topbar-actions">
+          <button type="button" class="btn btn-outline" data-action="back-to-store">← Back to Marketplace</button>
+          <button type="button" class="btn btn-ghost logout-trigger">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="dash-stats-grid" id="buyerStatsGrid"></div>
+
+      <div class="dash-tabs" id="buyerTabs">
+        <button type="button" class="dash-tab active" data-tab="buyer-orders">📦 My Orders &amp; Tracking</button>
+        <button type="button" class="dash-tab" data-tab="buyer-wishlist">❤️ Saved Produce</button>
+        <button type="button" class="dash-tab" data-tab="buyer-profile">👤 Profile &amp; Address</button>
+      </div>
+
+      <div class="dash-panel active" id="buyer-orders-panel">
+        <div id="buyerOrdersList" class="orders-stack"></div>
+      </div>
+
+      <div class="dash-panel" id="buyer-wishlist-panel">
+        <div id="buyerWishlistGrid" class="products-grid"></div>
+      </div>
+
+      <div class="dash-panel" id="buyer-profile-panel">
+        <form id="buyerProfileForm" class="card-form">
+          <h3>Delivery &amp; Account Details</h3>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="buyerProfName">Full Name</label>
+              <input type="text" id="buyerProfName" required />
+            </div>
+            <div class="form-field">
+              <label for="buyerProfEmail">Email Address</label>
+              <input type="email" id="buyerProfEmail" disabled />
+            </div>
+            <div class="form-field">
+              <label for="buyerProfPhone">Phone Number</label>
+              <input type="tel" id="buyerProfPhone" required />
+            </div>
+            <div class="form-field">
+              <label for="buyerProfCity">City / State</label>
+              <input type="text" id="buyerProfCity" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="buyerProfAddress">Full Delivery Address</label>
+            <textarea id="buyerProfAddress" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: SELLER (FARMER) DASHBOARD
+  ========================================================== -->
+  <section id="sellerDashboardView" class="view-section dashboard-section hidden">
+    <div class="container">
+      <div class="dashboard-topbar">
+        <div>
+          <span class="role-pill role-seller">🌾 Farmer / Seller Portal</span>
+          <h1 id="sellerWelcomeHeading">Farm Dashboard</h1>
+          <p class="dash-subtitle" id="sellerStatusSubtitle">List harvests, manage stock, and dispatch live customer orders.</p>
+        </div>
+        <div class="dash-topbar-actions">
+          <button type="button" class="btn btn-outline" data-action="back-to-store">← View Storefront</button>
+          <button type="button" class="btn btn-ghost logout-trigger">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="dash-stats-grid" id="sellerStatsGrid"></div>
+
+      <div class="dash-tabs" id="sellerTabs">
+        <button type="button" class="dash-tab active" data-tab="seller-orders">🚚 Incoming Orders</button>
+        <button type="button" class="dash-tab" data-tab="seller-products">🧺 My Farm Products</button>
+        <button type="button" class="dash-tab" data-tab="seller-add">➕ List New Product</button>
+        <button type="button" class="dash-tab" data-tab="seller-profile">🏡 Farm Profile</button>
+      </div>
+
+      <div class="dash-panel active" id="seller-orders-panel">
+        <div id="sellerOrdersList" class="orders-stack"></div>
+      </div>
+
+      <div class="dash-panel" id="seller-products-panel">
+        <div class="panel-toolbar">
+          <h3>Your Listed Harvests</h3>
+          <input type="search" id="sellerProductSearch" placeholder="Filter your products..." class="inline-search" />
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="sellerProductsTable">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price (INR)</th>
+                <th>Stock</th>
+                <th>Rating</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sellerProductsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dash-panel" id="seller-add-panel">
+        <form id="sellerAddProductForm" class="card-form">
+          <h3 id="sellerFormTitle">Add Fresh Farm Produce</h3>
+          <input type="hidden" id="editProductId" value="" />
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="prodName">Product Name *</label>
+              <input type="text" id="prodName" placeholder="e.g., Organic Kesar Mango" required />
+            </div>
+            <div class="form-field">
+              <label for="prodCategory">Category *</label>
+              <select id="prodCategory" required></select>
+            </div>
+            <div class="form-field">
+              <label for="prodPrice">Price in INR (₹) *</label>
+              <input type="number" id="prodPrice" min="10" step="1" placeholder="240" required />
+            </div>
+            <div class="form-field">
+              <label for="prodOriginalPrice">MRP / Market Price (₹)</label>
+              <input type="number" id="prodOriginalPrice" min="10" step="1" placeholder="300" />
+            </div>
+            <div class="form-field">
+              <label for="prodUnit">Pack Size / Unit *</label>
+              <input type="text" id="prodUnit" placeholder="e.g., 1 kg, 500 g, 1 L" required />
+            </div>
+            <div class="form-field">
+              <label for="prodStock">Available Stock *</label>
+              <input type="number" id="prodStock" min="0" step="1" value="50" required />
+            </div>
+            <div class="form-field">
+              <label for="prodOrigin">Origin / Region *</label>
+              <input type="text" id="prodOrigin" placeholder="e.g., Junagadh, Gujarat" required />
+            </div>
+            <div class="form-field">
+              <label for="prodHarvestDate">Harvest Freshness</label>
+              <input type="text" id="prodHarvestDate" value="Harvested Today" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="prodDescription">Product Description &amp; Farming Notes *</label>
+            <textarea id="prodDescription" rows="3" placeholder="Describe taste, cultivation method, and nutritional highlights..." required></textarea>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="prodOrganic" checked />
+            <span>Certified Organic / Chemical-Free Farming</span>
+          </label>
+          <div class="form-actions-row">
+            <button type="submit" class="btn btn-primary" id="sellerSubmitProductBtn">Publish Product to Marketplace</button>
+            <button type="button" class="btn btn-ghost hidden" id="sellerCancelEditBtn">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="dash-panel" id="seller-profile-panel">
+        <form id="sellerProfileForm" class="card-form">
+          <h3>Farm &amp; Seller Profile</h3>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="sellerProfName">Farmer Name</label>
+              <input type="text" id="sellerProfName" required />
+            </div>
+            <div class="form-field">
+              <label for="sellerProfFarmName">Farm Name</label>
+              <input type="text" id="sellerProfFarmName" required />
+            </div>
+            <div class="form-field">
+              <label for="sellerProfLocation">Farm Location</label>
+              <input type="text" id="sellerProfLocation" required />
+            </div>
+            <div class="form-field">
+              <label for="sellerProfPhone">Contact Phone</label>
+              <input type="tel" id="sellerProfPhone" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="sellerProfSpecialty">Primary Crops &amp; Story</label>
+            <textarea id="sellerProfSpecialty" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Farm Profile</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 4: ADMIN DASHBOARD
+  ========================================================== -->
+  <section id="adminDashboardView" class="view-section dashboard-section hidden">
+    <div class="container">
+      <div class="dashboard-topbar">
+        <div>
+          <span class="role-pill role-admin">🛡️ Platform Admin</span>
+          <h1>Crop 2Market Command Center</h1>
+          <p class="dash-subtitle">Monitor platform GMV, verify farmers, moderate listings, and manage live orders.</p>
+        </div>
+        <div class="dash-topbar-actions">
+          <button type="button" class="btn btn-outline" data-action="back-to-store">← View Storefront</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="resetDemoDataBtn">Reset Demo Data</button>
+          <button type="button" class="btn btn-ghost logout-trigger">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="dash-stats-grid" id="adminStatsGrid"></div>
+
+      <div class="dash-tabs" id="adminTabs">
+        <button type="button" class="dash-tab active" data-tab="admin-overview">📊 Analytics &amp; Insights</button>
+        <button type="button" class="dash-tab" data-tab="admin-orders">📦 All Orders</button>
+        <button type="button" class="dash-tab" data-tab="admin-users">👥 Farmers &amp; Buyers</button>
+        <button type="button" class="dash-tab" data-tab="admin-products">🌿 All Products</button>
+      </div>
+
+      <div class="dash-panel active" id="admin-overview-panel">
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <h3>Products &amp; Revenue by Category</h3>
+            <div id="adminCategoryChart" class="bar-chart-list"></div>
+          </div>
+          <div class="analytics-card">
+            <h3>Order Fulfillment Pipeline</h3>
+            <div id="adminOrderPipeline" class="pipeline-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-panel" id="admin-orders-panel">
+        <div id="adminOrdersList" class="orders-stack"></div>
+      </div>
+
+      <div class="dash-panel" id="admin-users-panel">
+        <div class="panel-toolbar">
+          <h3>Registered Users &amp; Farmers</h3>
+          <select id="adminUserRoleFilter" class="inline-select">
+            <option value="all">All Roles</option>
+            <option value="seller">Sellers / Farmers</option>
+            <option value="buyer">Buyers</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name / Farm</th>
+                <th>Role</th>
+                <th>Email &amp; Phone</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dash-panel" id="admin-products-panel">
+        <div class="panel-toolbar">
+          <h3>Marketplace Catalog Moderation</h3>
+          <input type="search" id="adminProductSearch" placeholder="Search any product or farmer..." class="inline-search" />
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Farmer</th>
+                <th>Price (INR)</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-text"><strong>Crop <span>2Market</span></strong></span>
+        </div>
+        <p>Empowering small &amp; marginal farmers with fair digital market access while delivering farm-fresh, traceable harvests directly to households.</p>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <ul class="footer-links" id="footerCategoryLinks"></ul>
+      </div>
+      <div>
+        <h4>Portals</h4>
+        <ul class="footer-links">
+          <li><button type="button" class="link-btn" data-open-auth="buyer">Buyer Login / Register</button></li>
+          <li><button type="button" class="link-btn" data-open-auth="seller">Farmer / Seller Portal</button></li>
+          <li><button type="button" class="link-btn" id="footerTrackBtn">Live Order Map</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support &amp; Trust</h4>
+        <ul class="footer-links">
+          <li>24h Cold-Chain Dispatch</li>
+          <li>Lab-Tested Zero Adulteration</li>
+          <li>Coupon Codes: <code>FRESH10</code>, <code>FARM20</code></li>
+          <li>support@crop2market.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Crop 2Market Agricultural Marketplace. All rights reserved.</span>
+      <span>Built with direct farm-to-table transparency.</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       SLIDE-OVER SHOPPING CART DRAWER
+  ========================================================== -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h3>🛒 Your Harvest Basket (<span id="drawerCartCount">0</span>)</h3>
+      <button type="button" class="icon-close-btn" id="closeCartBtn" aria-label="Close Cart">✕</button>
+    </div>
+    <div class="drawer-body" id="cartItemsContainer">
+      <!-- Cart items rendered dynamically -->
+    </div>
+    <div class="drawer-footer" id="cartFooter">
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Promo code (FRESH10 or FARM20)" />
+        <button type="button" class="btn btn-outline btn-sm" id="applyCouponBtn">Apply</button>
+      </div>
+      <div id="couponFeedback" class="coupon-feedback"></div>
+      <div class="cart-totals">
+        <div class="total-line"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
+        <div class="total-line discount-line hidden" id="cartDiscountRow"><span>Promo Discount</span><strong id="cartDiscountAmount">-₹0</strong></div>
+        <div class="total-line"><span>Farm Cold-Chain Delivery</span><strong id="cartDeliveryFee">₹49</strong></div>
+        <div class="total-line grand-total"><span>Total Payable</span><strong id="cartGrandTotal">₹0</strong></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="proceedCheckoutBtn">Proceed to Online Payment →</button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       MODAL 1: AUTHENTICATION (LOGIN & REGISTRATION)
+  ========================================================== -->
+  <div class="modal-overlay hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close">✕</button>
+      <div class="auth-header">
+        <h2 id="authModalTitle">Welcome to Crop 2Market</h2>
+        <p>Sign in or register as a Buyer or Farmer (Seller).</p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="segmented-tabs">
+        <button type="button" class="seg-tab active" id="authModeLoginBtn">Sign In</button>
+        <button type="button" class="seg-tab" id="authModeRegisterBtn">Create Account</button>
+      </div>
+
+      <!-- Role Selector -->
+      <div class="role-selector" id="authRoleSelector">
+        <button type="button" class="role-option active" data-role="buyer">
+          <span>🛒</span>
+          <strong>Buyer</strong>
+          <small>Shop fresh crops</small>
+        </button>
+        <button type="button" class="role-option" data-role="seller">
+          <span>🌾</span>
+          <strong>Seller / Farmer</strong>
+          <small>Sell farm produce</small>
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <div class="form-field">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="Enter your email" />
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+
+        <div class="demo-login-box">
+          <span>Quick 1-Click Demo Login:</span>
+          <div class="demo-btns">
+            <button type="button" class="btn btn-sm btn-outline" data-demo-role="buyer">🛒 Buyer Demo</button>
+            <button type="button" class="btn btn-sm btn-outline" data-demo-role="seller">🌾 Farmer Demo</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="regName">Full Name *</label>
+            <input type="text" id="regName" required placeholder="Your full name" />
+          </div>
+          <div class="form-field">
+            <label for="regPhone">Phone Number *</label>
+            <input type="tel" id="regPhone" required placeholder="+91 98765 43210" />
+          </div>
+        </div>
+
+        <div id="sellerOnlyFields" class="hidden">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="regFarmName">Farm / Estate Name *</label>
+              <input type="text" id="regFarmName" placeholder="e.g., Sunrise Organic Farm" />
+            </div>
+            <div class="form-field">
+              <label for="regCrops">Primary Crops</label>
+              <input type="text" id="regCrops" placeholder="e.g., Mangoes, Spices, Rice" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="regEmail">Email Address *</label>
+            <input type="email" id="regEmail" required placeholder="you@example.com" />
+          </div>
+          <div class="form-field">
+            <label for="regLocation">City / State *</label>
+            <input type="text" id="regLocation" required placeholder="e.g., Pune, Maharashtra" />
+          </div>
+        </div>
+
+        <div class="form-field" id="buyerAddressWrap">
+          <label for="regAddress">Delivery Street Address</label>
+          <input type="text" id="regAddress" placeholder="House No, Street, Landmark, PIN" />
+        </div>
+
+        <div class="form-field">
+          <label for="regPassword">Create Password *</label>
+          <input type="password" id="regPassword" minlength="6" required placeholder="Minimum 6 characters" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="registerSubmitBtn">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: PRODUCT DETAIL & REVIEWS
+  ========================================================== -->
+  <div class="modal-overlay hidden" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <button type="button" class="modal-close" data-close-modal="productModal" aria-label="Close">✕</button>
+      <div id="productModalContent"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: ONLINE PAYMENT & CHECKOUT
+  ========================================================== -->
+  <div class="modal-overlay hidden" id="checkoutModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <button type="button" class="modal-close" data-close-modal="checkoutModal" aria-label="Close">✕</button>
+      <div class="checkout-header">
+        <h2>🔒 Secure Farm-Direct Checkout</h2>
+        <p>Complete your delivery details and online payment</p>
+      </div>
+
+      <form id="checkoutForm" class="checkout-grid">
+        <div class="checkout-left">
+          <div class="checkout-section">
+            <h3>1. Delivery Address</h3>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="chkName">Recipient Name *</label>
+                <input type="text" id="chkName" required />
+              </div>
+              <div class="form-field">
+                <label for="chkPhone">Mobile Number *</label>
+                <input type="tel" id="chkPhone" required />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="chkCity">Destination City / Village *</label>
+                <div class="searchable-select" id="chkCityCombobox">
+                  <input
+                    type="text"
+                    id="chkCity"
+                    class="searchable-input"
+                    placeholder="Search village or city (e.g. Gullelu, Paderu, Araku...)"
+                    autocomplete="off"
+                    required
+                  />
+                  <button type="button" class="searchable-toggle" id="chkCityToggle" aria-label="Toggle cities and villages list">▾</button>
+                  <div class="searchable-options hidden" id="chkCityDropdown" role="listbox"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="chkDeliverySlot">Delivery Speed</label>
+                <select id="chkDeliverySlot">
+                  <option value="express">Cold-Chain Express (24 Hours)</option>
+                  <option value="standard">Standard Farm Delivery (2–3 Days)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="chkAddress">Street Address &amp; Landmark *</label>
+              <input type="text" id="chkAddress" required placeholder="Flat / House No, Building, Street, PIN Code" />
+            </div>
+          </div>
+
+          <div class="checkout-section">
+            <h3>2. Online Payment Method</h3>
+            <div class="payment-methods" id="paymentMethodTabs">
+              <label class="pay-option active">
+                <input type="radio" name="paymentMethod" value="upi" checked />
+                <span>⚡ UPI / QR Instant</span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="paymentMethod" value="card" />
+                <span>💳 Credit / Debit Card</span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="paymentMethod" value="netbanking" />
+                <span>🏦 Net Banking</span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="paymentMethod" value="cod" />
+                <span>💵 Cash on Delivery</span>
+              </label>
+            </div>
+
+            <!-- UPI Panel -->
+            <div class="pay-details-panel" id="payPanelUpi">
+              <div class="upi-box">
+                <div class="upi-qr" aria-label="Simulated UPI QR Code">
+                  <svg viewBox="0 0 100 100" width="84" height="84">
+                    <rect width="100" height="100" rx="8" fill="#fff" stroke="#1B4332" stroke-width="2"/>
+                    <rect x="10" y="10" width="24" height="24" fill="#1B4332"/>
+                    <rect x="15" y="15" width="14" height="14" fill="#fff"/>
+                    <rect x="19" y="19" width="6" height="6" fill="#1B4332"/>
+                    <rect x="66" y="10" width="24" height="24" fill="#1B4332"/>
+                    <rect x="71" y="15" width="14" height="14" fill="#fff"/>
+                    <rect x="75" y="19" width="6" height="6" fill="#1B4332"/>
+                    <rect x="10" y="66" width="24" height="24" fill="#1B4332"/>
+                    <rect x="15" y="71" width="14" height="14" fill="#fff"/>
+                    <rect x="19" y="75" width="6" height="6" fill="#1B4332"/>
+                    <path d="M42 14h8v8h-8zm12 6h8v8h-8zm-12 14h16v8H42zm22 10h24v8H64zm-22 8h14v14H42zm20 12h10v10H62zm16 4h12v20H78zm-36 14h14v10H42z" fill="#1B4332"/>
+                  </svg>
+                </div>
+                <div class="upi-fields">
+                  <label for="upiIdInput">Enter UPI ID (GPay, PhonePe, Paytm)</label>
+                  <input type="text" id="upiIdInput" placeholder="yourname@okaxis" value="ananya@okhdfcbank" />
+                  <small>Instant verification with 256-bit encrypted gateway</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Panel -->
+            <div class="pay-details-panel hidden" id="payPanelCard">
+              <div class="form-field">
+                <label for="cardNumber">Card Number</label>
+                <input type="text" id="cardNumber" maxlength="19" placeholder="4532 8910 2234 5678" />
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="cardExpiry">Expiry (MM/YY)</label>
+                  <input type="text" id="cardExpiry" maxlength="5" placeholder="09/29" />
+                </div>
+                <div class="form-field">
+                  <label for="cardCvv">CVV</label>
+                  <input type="password" id="cardCvv" maxlength="4" placeholder="123" />
+                </div>
+              </div>
+            </div>
+
+            <!-- NetBanking Panel -->
+            <div class="pay-details-panel hidden" id="payPanelNetbanking">
+              <div class="form-field">
+                <label for="netBankSelect">Select Your Bank</label>
+                <select id="netBankSelect">
+                  <option>State Bank of India (SBI)</option>
+                  <option>HDFC Bank</option>
+                  <option>ICICI Bank</option>
+                  <option>Axis Bank</option>
+                  <option>Kotak Mahindra Bank</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- COD Panel -->
+            <div class="pay-details-panel hidden" id="payPanelCod">
+              <p class="cod-note">Pay in cash or UPI upon cold-chain doorstep delivery. Farmers still receive guaranteed instant settlement.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-right">
+          <div class="order-summary-card">
+            <h3>Order Summary</h3>
+            <div id="checkoutItemsList" class="checkout-items-list"></div>
+            <div class="checkout-totals" id="checkoutTotalsBox"></div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="confirmPayBtn">
+              Pay &amp; Place Order →
+            </button>
+            <div id="paymentProcessingOverlay" class="payment-processing hidden">
+              <div class="spinner"></div>
+              <p>Authorizing secure payment with gateway...</p>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: ORDER TRACKING WITH INTERACTIVE MAP
+  ========================================================== -->
+  <div class="modal-overlay hidden" id="trackingModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl">
+      <button type="button" class="modal-close" data-close-modal="trackingModal" aria-label="Close">✕</button>
+      <div class="tracking-header">
+        <div>
+          <span class="badge-live">● Live GPS &amp; Cold-Chain Telemetry</span>
+          <h2>Track Your Farm-to-Door Order</h2>
+        </div>
+        <form id="trackOrderSearchForm" class="track-search-bar">
+          <input type="text" id="trackOrderIdInput" placeholder="Enter Order ID (e.g. C2M-2026-1001)" />
+          <button type="submit" class="btn btn-primary btn-sm">Track</button>
+        </form>
+      </div>
+
+      <!-- Quick Sample Order Pills -->
+      <div class="track-quick-pills" id="trackQuickPills"></div>
+
+      <div class="tracking-layout" id="trackingLayoutBody">
+        <!-- Map Column -->
+        <div class="tracking-map-col">
+          <div class="map-toolbar">
+            <div class="map-route-badge" id="mapRouteLabel">Route: Farm Origin → Customer</div>
+            <div class="map-controls">
+              <button type="button" class="map-ctrl-btn" id="mapZoomInBtn" title="Zoom In">+</button>
+              <button type="button" class="map-ctrl-btn" id="mapZoomOutBtn" title="Zoom Out">−</button>
+              <button type="button" class="map-ctrl-btn" id="mapResetBtn" title="Recenter">⌖</button>
+              <button type="button" class="btn btn-amber btn-sm" id="simulateStepBtn">Simulate Next Stop ▶</button>
+            </div>
+          </div>
+
+          <div class="interactive-map-viewport" id="interactiveMapViewport">
+            <svg id="orderTrackingSvg" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <div class="telemetry-bar" id="mapTelemetryBar">
+            <div><span>🌡️ Cold Box</span><strong id="telTemp">4.2°C</strong></div>
+            <div><span>💧 Humidity</span><strong id="telHumidity">78%</strong></div>
+            <div><span>🛣️ Distance Left</span><strong id="telDistance">142 km</strong></div>
+            <div><span>⏱️ Est. Arrival</span><strong id="telEta">Today, 6:30 PM</strong></div>
+          </div>
+        </div>
+
+        <!-- Timeline & Details Column -->
+        <div class="tracking-info-col" id="trackingInfoCol">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: FARMER PROFILE MODAL
+  ========================================================== -->
+  <div class="modal-overlay hidden" id="farmerModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="farmerModal" aria-label="Close">✕</button>
+      <div id="farmerModalContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
