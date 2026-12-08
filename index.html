@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -106,7 +107,12 @@
         <button type="button" class="mobile-nav-btn" data-action="store">🌿 Marketplace</button>
         <button type="button" class="mobile-nav-btn" data-action="farmers">👨‍🌾 Meet Our Farmers</button>
         <button type="button" class="mobile-nav-btn" data-action="track">📍 Track Order Map</button>
-        <button type="button" class="mobile-nav-btn" id="mobileAuthBtn">🔐 Login / Register</button>
+        <div id="mobilePortalBtns" class="mobile-portal-btns">
+          <button type="button" class="mobile-nav-btn" data-open-auth="buyer">🛒 Buyer Login</button>
+          <button type="button" class="mobile-nav-btn" data-open-auth="seller">🌾 Seller Login</button>
+          <button type="button" class="mobile-nav-btn" data-open-auth="delivery">🚚 Delivery Login</button>
+        </div>
+        <button type="button" class="mobile-nav-btn hidden" id="mobileAuthBtn">🚪 Sign Out</button>
         <button type="button" class="mobile-nav-btn hidden" id="mobileDashBtn">📊 Open Dashboard</button>
       </div>
     </div>
@@ -329,6 +335,7 @@
           <p class="dash-subtitle">Manage your farm-direct orders, live map deliveries, wishlist, and address.</p>
         </div>
         <div class="dash-topbar-actions">
+          <button type="button" class="btn btn-amber" id="buyerOpenCartBtn">🛒 Basket (<span id="buyerDashCartBadge">0</span>)</button>
           <button type="button" class="btn btn-outline" data-action="back-to-store">← Back to Marketplace</button>
           <button type="button" class="btn btn-ghost logout-trigger">Sign Out</button>
         </div>
@@ -337,12 +344,40 @@
       <div class="dash-stats-grid" id="buyerStatsGrid"></div>
 
       <div class="dash-tabs" id="buyerTabs">
-        <button type="button" class="dash-tab active" data-tab="buyer-orders">📦 My Orders &amp; Tracking</button>
+        <button type="button" class="dash-tab active" data-tab="buyer-shop">🛍️ Shop Fresh Crops</button>
+        <button type="button" class="dash-tab" data-tab="buyer-orders">📦 My Orders &amp; Tracking</button>
         <button type="button" class="dash-tab" data-tab="buyer-wishlist">❤️ Saved Produce</button>
         <button type="button" class="dash-tab" data-tab="buyer-profile">👤 Profile &amp; Address</button>
       </div>
 
-      <div class="dash-panel active" id="buyer-orders-panel">
+      <div class="dash-panel active" id="buyer-shop-panel">
+        <div class="panel-toolbar">
+          <h3>Fresh Farm Produce</h3>
+          <div class="toolbar-filters">
+            <select id="buyerShopCategoryFilter" class="inline-select" aria-label="Filter crops by category">
+              <option value="All">All Categories</option>
+            </select>
+            <select id="buyerShopSort" class="inline-select" aria-label="Sort crops">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+            <input type="search" id="buyerShopSearch" placeholder="Search crops, spices, farmers..." class="inline-search" />
+          </div>
+        </div>
+        <div id="buyerShopGrid" class="products-grid"></div>
+      </div>
+
+      <div class="dash-panel" id="buyer-orders-panel">
+        <div class="panel-toolbar">
+          <h3>Order History &amp; Live Tracking</h3>
+          <select id="buyerOrderStatusFilter" class="inline-select" aria-label="Filter buyer orders">
+            <option value="all">All Orders</option>
+            <option value="active">Active Deliveries</option>
+            <option value="delivered">Delivered</option>
+          </select>
+        </div>
         <div id="buyerOrdersList" class="orders-stack"></div>
       </div>
 
@@ -393,6 +428,7 @@
           <p class="dash-subtitle" id="sellerStatusSubtitle">List harvests, manage stock, and dispatch live customer orders.</p>
         </div>
         <div class="dash-topbar-actions">
+          <button type="button" class="btn btn-primary" id="sellerQuickAddBtn">➕ Add New Crop</button>
           <button type="button" class="btn btn-outline" data-action="back-to-store">← View Storefront</button>
           <button type="button" class="btn btn-ghost logout-trigger">Sign Out</button>
         </div>
@@ -408,13 +444,26 @@
       </div>
 
       <div class="dash-panel active" id="seller-orders-panel">
+        <div class="panel-toolbar">
+          <h3>Customer Orders</h3>
+          <select id="sellerOrderStatusFilter" class="inline-select" aria-label="Filter incoming orders">
+            <option value="all">All Orders</option>
+            <option value="active">Pending &amp; In Transit</option>
+            <option value="delivered">Delivered</option>
+          </select>
+        </div>
         <div id="sellerOrdersList" class="orders-stack"></div>
       </div>
 
       <div class="dash-panel" id="seller-products-panel">
         <div class="panel-toolbar">
           <h3>Your Listed Harvests</h3>
-          <input type="search" id="sellerProductSearch" placeholder="Filter your products..." class="inline-search" />
+          <div class="toolbar-filters">
+            <select id="sellerCategoryFilter" class="inline-select" aria-label="Filter listed crops by category">
+              <option value="All">All Categories</option>
+            </select>
+            <input type="search" id="sellerProductSearch" placeholder="Filter your products..." class="inline-search" />
+          </div>
         </div>
         <div class="table-responsive">
           <table class="data-table" id="sellerProductsTable">
@@ -424,6 +473,7 @@
                 <th>Category</th>
                 <th>Price (INR)</th>
                 <th>Stock</th>
+                <th>Buyers</th>
                 <th>Rating</th>
                 <th>Actions</th>
               </tr>
@@ -518,6 +568,78 @@
   </section>
 
   <!-- =========================================================
+       VIEW 3B: DELIVERY PARTNER DASHBOARD
+  ========================================================== -->
+  <section id="deliveryDashboardView" class="view-section dashboard-section hidden">
+    <div class="container">
+      <div class="dashboard-topbar">
+        <div>
+          <span class="role-pill role-delivery">🚚 Delivery Partner Portal</span>
+          <h1 id="deliveryWelcomeHeading">Delivery Dashboard</h1>
+          <p class="dash-subtitle" id="deliveryStatusSubtitle">Manage farm pickups, cold-chain transit, and doorstep handoffs.</p>
+        </div>
+        <div class="dash-topbar-actions">
+          <button type="button" class="btn btn-amber" id="deliveryToggleStatusBtn">🟢 On Duty</button>
+          <button type="button" class="btn btn-outline" data-action="back-to-store">← View Storefront</button>
+          <button type="button" class="btn btn-ghost logout-trigger">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="dash-stats-grid" id="deliveryStatsGrid"></div>
+
+      <div class="dash-tabs" id="deliveryTabs">
+        <button type="button" class="dash-tab active" data-tab="delivery-assigned">🚚 Assigned Deliveries</button>
+        <button type="button" class="dash-tab" data-tab="delivery-available">📦 Available Pickups</button>
+        <button type="button" class="dash-tab" data-tab="delivery-profile">🪪 Vehicle &amp; Profile</button>
+      </div>
+
+      <div class="dash-panel active" id="delivery-assigned-panel">
+        <div class="panel-toolbar">
+          <h3>My Assigned Routes</h3>
+          <select id="deliveryAssignedFilter" class="inline-select" aria-label="Filter assigned deliveries">
+            <option value="all">All Assigned</option>
+            <option value="active">Active &amp; In Transit</option>
+            <option value="delivered">Completed</option>
+          </select>
+        </div>
+        <div id="deliveryAssignedList" class="orders-stack"></div>
+      </div>
+
+      <div class="dash-panel" id="delivery-available-panel">
+        <div class="panel-toolbar">
+          <h3>Open Farm-to-Door Pickups</h3>
+        </div>
+        <div id="deliveryAvailableList" class="orders-stack"></div>
+      </div>
+
+      <div class="dash-panel" id="delivery-profile-panel">
+        <form id="deliveryProfileForm" class="card-form">
+          <h3>Driver &amp; Vehicle Profile</h3>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="delProfName">Driver Name</label>
+              <input type="text" id="delProfName" required />
+            </div>
+            <div class="form-field">
+              <label for="delProfPhone">Contact Phone</label>
+              <input type="tel" id="delProfPhone" required />
+            </div>
+            <div class="form-field">
+              <label for="delProfVehicle">Vehicle &amp; Plate Number</label>
+              <input type="text" id="delProfVehicle" required placeholder="e.g., MH-08 ColdVan 402" />
+            </div>
+            <div class="form-field">
+              <label for="delProfZone">Primary Delivery Zone / City</label>
+              <input type="text" id="delProfZone" required placeholder="e.g., Ratnagiri – Mumbai Corridor" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Driver Profile</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        VIEW 4: ADMIN DASHBOARD
   ========================================================== -->
   <section id="adminDashboardView" class="view-section dashboard-section hidden">
@@ -568,6 +690,7 @@
             <option value="all">All Roles</option>
             <option value="seller">Sellers / Farmers</option>
             <option value="buyer">Buyers</option>
+            <option value="delivery">Delivery Partners</option>
             <option value="admin">Admins</option>
           </select>
         </div>
@@ -632,6 +755,7 @@
         <ul class="footer-links">
           <li><button type="button" class="link-btn" data-open-auth="buyer">Buyer Login / Register</button></li>
           <li><button type="button" class="link-btn" data-open-auth="seller">Farmer / Seller Portal</button></li>
+          <li><button type="button" class="link-btn" data-open-auth="delivery">Delivery Partner Portal</button></li>
           <li><button type="button" class="link-btn" id="footerTrackBtn">Live Order Map</button></li>
         </ul>
       </div>
@@ -686,8 +810,9 @@
     <div class="modal-card modal-md">
       <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close">✕</button>
       <div class="auth-header">
-        <h2 id="authModalTitle">Welcome to Crop 2Market</h2>
-        <p>Sign in or register as a Buyer or Farmer (Seller).</p>
+        <span class="role-pill role-buyer" id="authSingleRoleBadge">🛒 Buyer Portal</span>
+        <h2 id="authModalTitle">🛒 Buyer Login</h2>
+        <p id="authModalSubtitle">Sign in with your Buyer account to open only your Buyer Dashboard.</p>
       </div>
 
       <!-- Mode Tabs -->
@@ -696,8 +821,8 @@
         <button type="button" class="seg-tab" id="authModeRegisterBtn">Create Account</button>
       </div>
 
-      <!-- Role Selector -->
-      <div class="role-selector" id="authRoleSelector">
+      <!-- Role Selector (hidden when opening a single dedicated portal) -->
+      <div class="role-selector hidden" id="authRoleSelector">
         <button type="button" class="role-option active" data-role="buyer">
           <span>🛒</span>
           <strong>Buyer</strong>
@@ -707,6 +832,11 @@
           <span>🌾</span>
           <strong>Seller / Farmer</strong>
           <small>Sell farm produce</small>
+        </button>
+        <button type="button" class="role-option" data-role="delivery">
+          <span>🚚</span>
+          <strong>Delivery</strong>
+          <small>Deliver farm orders</small>
         </button>
       </div>
 
@@ -720,13 +850,14 @@
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" required placeholder="Enter password" />
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In to Buyer Dashboard</button>
 
         <div class="demo-login-box">
-          <span>Quick 1-Click Demo Login:</span>
+          <span id="demoLoginHint">Enter Email &amp; Password above to enable Demo Login:</span>
           <div class="demo-btns">
-            <button type="button" class="btn btn-sm btn-outline" data-demo-role="buyer">🛒 Buyer Demo</button>
-            <button type="button" class="btn btn-sm btn-outline" data-demo-role="seller">🌾 Farmer Demo</button>
+            <button type="button" class="btn btn-sm btn-outline demo-btn-locked" data-demo-role="buyer">🛒 Buyer Demo</button>
+            <button type="button" class="btn btn-sm btn-outline demo-btn-locked" data-demo-role="seller">🌾 Farmer Demo</button>
+            <button type="button" class="btn btn-sm btn-outline demo-btn-locked" data-demo-role="delivery">🚚 Delivery Demo</button>
           </div>
         </div>
       </form>
@@ -753,6 +884,19 @@
             <div class="form-field">
               <label for="regCrops">Primary Crops</label>
               <input type="text" id="regCrops" placeholder="e.g., Mangoes, Spices, Rice" />
+            </div>
+          </div>
+        </div>
+
+        <div id="deliveryOnlyFields" class="hidden">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="regVehicle">Vehicle &amp; Plate No. *</label>
+              <input type="text" id="regVehicle" placeholder="e.g., AP-31 ColdVan 204" />
+            </div>
+            <div class="form-field">
+              <label for="regDeliveryZone">Delivery Route / Hub</label>
+              <input type="text" id="regDeliveryZone" placeholder="e.g., Paderu – Visakhapatnam" />
             </div>
           </div>
         </div>
@@ -978,6 +1122,12 @@
           <div class="map-toolbar">
             <div class="map-route-badge" id="mapRouteLabel">Route: Farm Origin → Customer</div>
             <div class="map-controls">
+              <div class="map-mode-switch" id="mapModeSwitch" role="group" aria-label="Select tracking map">
+                <button type="button" class="map-mode-btn active" data-map-mode="india">🇮🇳 India Map</button>
+                <button type="button" class="map-mode-btn" data-map-mode="world">🌍 World Map</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="toggleMapStyleBtn" title="Switch Street / Vector Map">🛰️ Satellite/Street</button>
+              <button type="button" class="btn btn-sm live-gps-btn active" id="toggleLiveGpsBtn" title="Toggle Real-Time GPS Movement">● Live GPS</button>
               <button type="button" class="map-ctrl-btn" id="mapZoomInBtn" title="Zoom In">+</button>
               <button type="button" class="map-ctrl-btn" id="mapZoomOutBtn" title="Zoom Out">−</button>
               <button type="button" class="map-ctrl-btn" id="mapResetBtn" title="Recenter">⌖</button>
@@ -986,7 +1136,9 @@
           </div>
 
           <div class="interactive-map-viewport" id="interactiveMapViewport">
+            <div id="liveLeafletMap" class="live-leaflet-map hidden"></div>
             <svg id="orderTrackingSvg" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="map-live-coords" id="mapLiveCoordsBadge">📡 GPS: 18.02° N, 75.40° E • 54 km/h</div>
           </div>
 
           <div class="telemetry-bar" id="mapTelemetryBar">
@@ -1015,6 +1167,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="script.js"></script>
 </body>
 </html>

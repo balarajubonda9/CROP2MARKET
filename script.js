@@ -5,6 +5,7 @@
   'use strict';
 
   const STORAGE_KEY = 'crop2market_state_v1';
+  const TAB_USER_KEY = 'crop2market_tab_user';
   const PHOTO_CACHE_KEY = 'crop2market_photo_cache_v1';
   const ITEMS_PER_PAGE = 12;
   const INR_PER_USD = 84;
@@ -54,47 +55,137 @@
     { name: 'Pune, Maharashtra', type: 'City' },
     { name: 'Chennai, Tamil Nadu', type: 'City' },
     { name: 'Ahmedabad, Gujarat', type: 'City' },
-    { name: 'Jaipur, Rajasthan', type: 'City' }
+    { name: 'Jaipur, Rajasthan', type: 'City' },
+    // Global Destinations (World Map)
+    { name: 'Dubai, UAE', type: 'Global City' },
+    { name: 'Singapore', type: 'Global City' },
+    { name: 'London, UK', type: 'Global City' },
+    { name: 'New York, USA', type: 'Global City' },
+    { name: 'Tokyo, Japan', type: 'Global City' },
+    { name: 'Sydney, Australia', type: 'Global City' },
+    { name: 'Frankfurt, Germany', type: 'Global City' }
   ];
 
-  // City & Village coordinates on our 800x440 SVG map canvas
+  const GLOBAL_DEST_NAMES = new Set([
+    'Dubai, UAE',
+    'Singapore',
+    'London, UK',
+    'New York, USA',
+    'Tokyo, Japan',
+    'Sydney, Australia',
+    'Frankfurt, Germany'
+  ]);
+
+  // Accurate India Map coordinates on our 800x440 SVG canvas
   const MAP_COORDS = {
-    'Ratnagiri, Maharashtra': { x: 165, y: 295 },
-    'Idukki, Kerala': { x: 265, y: 392 },
-    'Ludhiana, Punjab': { x: 280, y: 95 },
-    'Pampore, Kashmir': { x: 295, y: 45 },
-    'Junagadh, Gujarat': { x: 110, y: 215 },
-    'Latur, Maharashtra': { x: 260, y: 285 },
-    'Nashik, Maharashtra': { x: 185, y: 245 },
-    'Ooty, Tamil Nadu': { x: 285, y: 365 },
-    'Munnar, Kerala': { x: 270, y: 385 },
-    'Guntur, Andhra Pradesh': { x: 375, y: 305 },
-    'Alleppey, Kerala': { x: 255, y: 398 },
-    'Coorg, Karnataka': { x: 245, y: 345 },
-    'Gullelu, Andhra Pradesh': { x: 678, y: 252 },
-    'Pedabayalu, Andhra Pradesh': { x: 670, y: 248 },
-    'Paderu, Andhra Pradesh': { x: 682, y: 258 },
-    'Araku Valley, Andhra Pradesh': { x: 690, y: 244 },
-    'Chintapalli, Andhra Pradesh': { x: 668, y: 268 },
-    'Munchingiputtu, Andhra Pradesh': { x: 664, y: 242 },
-    'Hukumpeta, Andhra Pradesh': { x: 684, y: 254 },
-    'Dumbriguda, Andhra Pradesh': { x: 688, y: 246 },
-    'Ananthagiri, Andhra Pradesh': { x: 694, y: 252 },
-    'G. Madugula, Andhra Pradesh': { x: 672, y: 262 },
-    'Koyyuru, Andhra Pradesh': { x: 674, y: 274 },
-    'Gudem Kotha Veedhi, Andhra Pradesh': { x: 662, y: 270 },
-    'Narsipatnam, Andhra Pradesh': { x: 686, y: 278 },
-    'Chodavaram, Andhra Pradesh': { x: 695, y: 268 },
-    'Visakhapatnam, Andhra Pradesh': { x: 706, y: 264 },
-    'Vijayawada, Andhra Pradesh': { x: 662, y: 294 },
-    'Mumbai, Maharashtra': { x: 585, y: 270 },
-    'Bengaluru, Karnataka': { x: 640, y: 350 },
-    'New Delhi, Delhi': { x: 610, y: 115 },
-    'Pune, Maharashtra': { x: 605, y: 292 },
-    'Hyderabad, Telangana': { x: 635, y: 265 },
-    'Chennai, Tamil Nadu': { x: 685, y: 348 },
-    'Ahmedabad, Gujarat': { x: 545, y: 210 },
-    'Jaipur, Rajasthan': { x: 565, y: 150 }
+    'Pampore, Kashmir': { x: 365, y: 54 },
+    'Ludhiana, Punjab': { x: 344, y: 98 },
+    'New Delhi, Delhi': { x: 368, y: 126 },
+    'Jaipur, Rajasthan': { x: 332, y: 158 },
+    'Ahmedabad, Gujarat': { x: 282, y: 205 },
+    'Junagadh, Gujarat': { x: 262, y: 222 },
+    'Nashik, Maharashtra': { x: 315, y: 245 },
+    'Mumbai, Maharashtra': { x: 298, y: 265 },
+    'Pune, Maharashtra': { x: 318, y: 274 },
+    'Ratnagiri, Maharashtra': { x: 302, y: 292 },
+    'Latur, Maharashtra': { x: 346, y: 272 },
+    'Hyderabad, Telangana': { x: 374, y: 280 },
+    'Guntur, Andhra Pradesh': { x: 400, y: 294 },
+    'Vijayawada, Andhra Pradesh': { x: 404, y: 286 },
+    'Visakhapatnam, Andhra Pradesh': { x: 432, y: 254 },
+    'Araku Valley, Andhra Pradesh': { x: 422, y: 242 },
+    'Paderu, Andhra Pradesh': { x: 418, y: 248 },
+    'Gullelu, Andhra Pradesh': { x: 416, y: 245 },
+    'Pedabayalu, Andhra Pradesh': { x: 412, y: 246 },
+    'Chintapalli, Andhra Pradesh': { x: 414, y: 256 },
+    'Munchingiputtu, Andhra Pradesh': { x: 410, y: 243 },
+    'Hukumpeta, Andhra Pradesh': { x: 420, y: 246 },
+    'Dumbriguda, Andhra Pradesh': { x: 424, y: 244 },
+    'Ananthagiri, Andhra Pradesh': { x: 426, y: 249 },
+    'G. Madugula, Andhra Pradesh': { x: 415, y: 252 },
+    'Koyyuru, Andhra Pradesh': { x: 418, y: 262 },
+    'Gudem Kotha Veedhi, Andhra Pradesh': { x: 411, y: 258 },
+    'Narsipatnam, Andhra Pradesh': { x: 425, y: 264 },
+    'Chodavaram, Andhra Pradesh': { x: 428, y: 258 },
+    'Coorg, Karnataka': { x: 325, y: 345 },
+    'Bengaluru, Karnataka': { x: 354, y: 342 },
+    'Chennai, Tamil Nadu': { x: 382, y: 338 },
+    'Ooty, Tamil Nadu': { x: 335, y: 360 },
+    'Munnar, Kerala': { x: 336, y: 374 },
+    'Idukki, Kerala': { x: 334, y: 380 },
+    'Alleppey, Kerala': { x: 328, y: 384 }
+  };
+
+  // World Map projection coordinates on 800x440 canvas (India region around x=552..575, y=195..238)
+  const WORLD_COORDS = {
+    'Pampore, Kashmir': { x: 556, y: 192 },
+    'Ludhiana, Punjab': { x: 554, y: 199 },
+    'New Delhi, Delhi': { x: 558, y: 204 },
+    'Jaipur, Rajasthan': { x: 553, y: 209 },
+    'Ahmedabad, Gujarat': { x: 547, y: 215 },
+    'Junagadh, Gujarat': { x: 545, y: 218 },
+    'Mumbai, Maharashtra': { x: 549, y: 223 },
+    'Ratnagiri, Maharashtra': { x: 550, y: 226 },
+    'Pune, Maharashtra': { x: 551, y: 224 },
+    'Hyderabad, Telangana': { x: 560, y: 225 },
+    'Visakhapatnam, Andhra Pradesh': { x: 568, y: 222 },
+    'Bengaluru, Karnataka': { x: 558, y: 232 },
+    'Chennai, Tamil Nadu': { x: 562, y: 232 },
+    'Idukki, Kerala': { x: 556, y: 237 },
+    'Dubai, UAE': { x: 505, y: 198 },
+    'Singapore': { x: 618, y: 262 },
+    'London, UK': { x: 382, y: 108 },
+    'Frankfurt, Germany': { x: 410, y: 112 },
+    'New York, USA': { x: 215, y: 148 },
+    'Tokyo, Japan': { x: 705, y: 155 },
+    'Sydney, Australia': { x: 718, y: 358 }
+  };
+
+  // Real-world geographic Latitude / Longitude coordinates for Live Map (Leaflet + GPS telemetry)
+  const LATLNG_COORDS = {
+    'Ratnagiri, Maharashtra': [16.9902, 73.3120],
+    'Idukki, Kerala': [9.9189, 77.1025],
+    'Ludhiana, Punjab': [30.9010, 75.8573],
+    'Pampore, Kashmir': [34.0061, 74.9228],
+    'Junagadh, Gujarat': [21.5222, 70.4579],
+    'Latur, Maharashtra': [18.4088, 76.5604],
+    'Nashik, Maharashtra': [19.9975, 73.7898],
+    'Ooty, Tamil Nadu': [11.4102, 76.6950],
+    'Munnar, Kerala': [10.0889, 77.0595],
+    'Guntur, Andhra Pradesh': [16.3067, 80.4365],
+    'Alleppey, Kerala': [9.4981, 76.3388],
+    'Coorg, Karnataka': [12.3375, 75.8069],
+    'Gullelu, Andhra Pradesh': [18.1850, 82.6150],
+    'Pedabayalu, Andhra Pradesh': [18.1947, 82.5177],
+    'Paderu, Andhra Pradesh': [18.0833, 82.6667],
+    'Araku Valley, Andhra Pradesh': [18.3273, 82.8775],
+    'Chintapalli, Andhra Pradesh': [17.8717, 82.3536],
+    'Munchingiputtu, Andhra Pradesh': [18.3686, 82.5117],
+    'Hukumpeta, Andhra Pradesh': [18.1650, 82.7430],
+    'Dumbriguda, Andhra Pradesh': [18.2830, 82.8010],
+    'Ananthagiri, Andhra Pradesh': [18.2290, 83.0080],
+    'G. Madugula, Andhra Pradesh': [18.0210, 82.5230],
+    'Koyyuru, Andhra Pradesh': [17.6540, 82.2260],
+    'Gudem Kotha Veedhi, Andhra Pradesh': [17.8610, 82.2170],
+    'Narsipatnam, Andhra Pradesh': [17.6673, 82.6126],
+    'Chodavaram, Andhra Pradesh': [17.8323, 82.9369],
+    'Visakhapatnam, Andhra Pradesh': [17.6868, 83.2185],
+    'Vijayawada, Andhra Pradesh': [16.5062, 80.6480],
+    'Hyderabad, Telangana': [17.3850, 78.4867],
+    'Mumbai, Maharashtra': [19.0760, 72.8777],
+    'Bengaluru, Karnataka': [12.9716, 77.5946],
+    'New Delhi, Delhi': [28.6139, 77.2090],
+    'Pune, Maharashtra': [18.5204, 73.8567],
+    'Chennai, Tamil Nadu': [13.0827, 80.2707],
+    'Ahmedabad, Gujarat': [23.0225, 72.5714],
+    'Jaipur, Rajasthan': [26.9124, 75.7873],
+    'Dubai, UAE': [25.2048, 55.2708],
+    'Singapore': [1.3521, 103.8198],
+    'London, UK': [51.5072, -0.1276],
+    'Frankfurt, Germany': [50.1109, 8.6821],
+    'New York, USA': [40.7128, -74.0060],
+    'Tokyo, Japan': [35.6762, 139.6503],
+    'Sydney, Australia': [-33.8688, 151.2093]
   };
 
   /* ========================================================================
@@ -719,6 +810,30 @@
         status: 'verified'
       },
       {
+        id: 'd1',
+        role: 'delivery',
+        name: 'Suresh Jadhav',
+        email: 'suresh@delivery.com',
+        password: 'delivery123',
+        phone: '+91 98112 33401',
+        location: 'Ratnagiri – Mumbai Corridor',
+        vehicle: 'MH-08 ColdVan 402',
+        onDuty: true,
+        status: 'active'
+      },
+      {
+        id: 'd2',
+        role: 'delivery',
+        name: 'Karthik Reddy',
+        email: 'karthik@delivery.com',
+        password: 'delivery123',
+        phone: '+91 98450 77812',
+        location: 'Idukki – Bengaluru Corridor',
+        vehicle: 'KA-01 EV-Fresh 19',
+        onDuty: true,
+        status: 'active'
+      },
+      {
         id: 'a1',
         role: 'admin',
         name: 'Arjun Verma',
@@ -744,8 +859,10 @@
         deliverySlot: 'express',
         paymentMethod: 'upi',
         stage: 2,
+        deliveryFee: 0,
         total: 1210,
         createdAt: '2026-12-04 09:15',
+        driverId: 'd1',
         driver: { name: 'Suresh Jadhav', phone: '+91 98112 33401', vehicle: 'MH-08 ColdVan 402' },
         items: [
           { productId: 'prod-1', name: 'Ratnagiri Alphonso Mango', price: 480, qty: 2, unit: '1 Dozen', farmerId: 'f1' },
@@ -764,8 +881,10 @@
         deliverySlot: 'express',
         paymentMethod: 'card',
         stage: 3,
+        deliveryFee: 0,
         total: 1180,
         createdAt: '2026-12-04 14:40',
+        driverId: 'd2',
         driver: { name: 'Karthik Reddy', phone: '+91 98450 77812', vehicle: 'KA-01 EV-Fresh 19' },
         items: [
           { productId: 'prod-65', name: 'Tellicherry Malabar Black Pepper', price: 340, qty: 1, unit: '250 g', farmerId: 'f2' },
@@ -784,9 +903,11 @@
         deliverySlot: 'standard',
         paymentMethod: 'netbanking',
         stage: 1,
+        deliveryFee: 0,
         total: 1230,
         createdAt: '2026-12-05 08:05',
-        driver: { name: 'Mahesh Solanki', phone: '+91 97240 55910', vehicle: 'GJ-11 AgroCold 88' },
+        driverId: null,
+        driver: { name: 'Pending Pickup Assignment', phone: 'Assigning nearby driver', vehicle: 'C2M Cold-Chain Fleet' },
         items: [
           { productId: 'prod-97', name: 'A2 Gir Cow Bilona Ghee', price: 890, qty: 1, unit: '500 ml', farmerId: 'f5' },
           { productId: 'prod-114', name: 'Cold-Pressed Groundnut Oil', price: 340, qty: 1, unit: '1 Litre', farmerId: 'f5' }
@@ -804,6 +925,23 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.products) && parsed.products.length >= 100) {
+          if (Array.isArray(parsed.users) && !parsed.users.some((u) => u.role === 'delivery')) {
+            const seedDeliveries = createInitialUsers().filter((u) => u.role === 'delivery');
+            parsed.users.push(...seedDeliveries);
+          }
+          if (Array.isArray(parsed.orders)) {
+            const o1 = parsed.orders.find((o) => o.id === 'C2M-2026-1001');
+            if (o1 && !o1.driverId) o1.driverId = 'd1';
+            const o2 = parsed.orders.find((o) => o.id === 'C2M-2026-1002');
+            if (o2 && !o2.driverId) o2.driverId = 'd2';
+          }
+          if (!parsed.wishlistsByUser) {
+            parsed.wishlistsByUser = {
+              b1: Array.isArray(parsed.wishlist) ? parsed.wishlist : ['prod-1', 'prod-67', 'prod-97'],
+              b2: ['prod-5'],
+              guest: []
+            };
+          }
           return parsed;
         }
       }
@@ -819,6 +957,11 @@
       orders: createInitialOrders(),
       cart: [],
       wishlist: ['prod-1', 'prod-67', 'prod-97'],
+      wishlistsByUser: {
+        b1: ['prod-1', 'prod-67', 'prod-97'],
+        b2: ['prod-5'],
+        guest: []
+      },
       couponCode: null
     };
   }
@@ -1795,8 +1938,15 @@
     authRole: 'buyer',
     checkoutItems: null, // null = cart checkout; array = express Buy Now
     trackingOrderId: 'C2M-2026-1001',
+    mapMode: 'india',
+    mapRenderer: 'leaflet', // 'leaflet' (live interactive map) | 'vector' (offline SVG fallback)
+    liveGpsEnabled: true,
+    liveProgressOffset: 0,
     mapZoom: 1
   };
+  let leafletMapInstance = null;
+  let leafletRouteLayer = null;
+  let liveTrackingTimer = null;
 
   /* ========================================================================
      HELPERS & FORMATTING
@@ -1824,8 +1974,96 @@
   }
 
   function getCurrentUser() {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        const tabUser = sessionStorage.getItem(TAB_USER_KEY);
+        if (!tabUser || tabUser === '__guest__') return null;
+        return state.users.find((u) => u.id === tabUser) || null;
+      }
+    } catch (e) {
+      /* ignore sessionStorage access restrictions */
+    }
     if (!state.currentUserId) return null;
     return state.users.find((u) => u.id === state.currentUserId) || null;
+  }
+
+  function setCurrentUserId(userId) {
+    state.currentUserId = userId || null;
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(TAB_USER_KEY, userId || '__guest__');
+      }
+    } catch (e) {
+      /* ignore sessionStorage access restrictions */
+    }
+  }
+
+  function getWishlist() {
+    const user = getCurrentUser();
+    const key = user ? user.id : 'guest';
+    if (!state.wishlistsByUser) state.wishlistsByUser = {};
+    if (!Array.isArray(state.wishlistsByUser[key])) {
+      state.wishlistsByUser[key] = [];
+    }
+    return state.wishlistsByUser[key];
+  }
+
+  function getOrderDeliveryPayout(order) {
+    if (!order) return 0;
+    const fee = Number(order.deliveryFee) || 0;
+    const commission = Math.round((Number(order.total) || 0) * 0.05);
+    return fee + commission;
+  }
+
+  function getSellerName(farmerId, fallbackName) {
+    const seller = state.users.find((u) => u.id === farmerId);
+    if (seller) {
+      return seller.farmName ? `${seller.name} (${seller.farmName})` : seller.name;
+    }
+    const matchingProd = state.products.find((p) => p.farmerId === farmerId);
+    if (matchingProd && matchingProd.farmerName) return matchingProd.farmerName;
+    return fallbackName || 'Verified Farmer';
+  }
+
+  function getProductPurchaseStats(productId) {
+    const buyerDetails = new Map();
+    let unitsSold = 0;
+    let ordersCount = 0;
+    state.orders.forEach((order) => {
+      const matchingItems = (order.items || []).filter((i) => i.productId === productId);
+      if (matchingItems.length) {
+        ordersCount += 1;
+        const key = order.buyerId || order.buyerName || order.id;
+        const matchedUser = order.buyerId ? state.users.find((u) => u.id === order.buyerId) : null;
+        const bName = order.buyerName || (matchedUser ? matchedUser.name : 'Verified Buyer');
+        const qtyAdded = matchingItems.reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+        unitsSold += qtyAdded;
+        if (!buyerDetails.has(key)) {
+          buyerDetails.set(key, { name: bName, qty: qtyAdded });
+        } else {
+          buyerDetails.get(key).qty += qtyAdded;
+        }
+      }
+    });
+    const detailsArr = [...buyerDetails.values()];
+    return {
+      buyersCount: buyerDetails.size,
+      unitsSold,
+      ordersCount,
+      buyerNames: detailsArr.map((b) => b.name),
+      buyerSummaries: detailsArr.map((b) => `${b.name} (${b.qty})`)
+    };
+  }
+
+  function syncAllDashboards(skipSave = false) {
+    if (!skipSave) saveState();
+    renderCatalog();
+    updateNavUI();
+    renderFarmersSection();
+    renderBuyerDashboard();
+    renderSellerDashboard();
+    renderDeliveryDashboard();
+    renderAdminDashboard();
   }
 
   function showToast(message) {
@@ -1849,6 +2087,9 @@
 
   function closeModal(id) {
     $(id).classList.add('hidden');
+    if (id === 'trackingModal') {
+      stopLiveTrackingTicker();
+    }
     const anyOpen = document.querySelector('.modal-overlay:not(.hidden)');
     if (!anyOpen) document.body.style.overflow = '';
   }
@@ -1858,7 +2099,7 @@
      ======================================================================== */
   function switchView(viewName) {
     ui.activeView = viewName;
-    ['storefrontView', 'buyerDashboardView', 'sellerDashboardView', 'adminDashboardView'].forEach((vid) => {
+    ['storefrontView', 'buyerDashboardView', 'sellerDashboardView', 'deliveryDashboardView', 'adminDashboardView'].forEach((vid) => {
       $(vid).classList.add('hidden');
       $(vid).classList.remove('active');
     });
@@ -1867,6 +2108,7 @@
       storefront: 'storefrontView',
       buyer: 'buyerDashboardView',
       seller: 'sellerDashboardView',
+      delivery: 'deliveryDashboardView',
       admin: 'adminDashboardView'
     };
 
@@ -1877,6 +2119,7 @@
 
     if (viewName === 'buyer') renderBuyerDashboard();
     if (viewName === 'seller') renderSellerDashboard();
+    if (viewName === 'delivery') renderDeliveryDashboard();
     if (viewName === 'admin') renderAdminDashboard();
     updateNavUI();
   }
@@ -1888,8 +2131,13 @@
     const mobileDashBtn = $('mobileDashBtn');
 
     if (user) {
-      const roleEmoji = user.role === 'admin' ? '🛡️' : user.role === 'seller' ? '🌾' : '🛒';
-      const roleLabel = user.role === 'seller' ? 'Farmer' : user.role.charAt(0).toUpperCase() + user.role.slice(1);
+      const roleEmoji = user.role === 'admin' ? '🛡️' : user.role === 'seller' ? '🌾' : user.role === 'delivery' ? '🚚' : '🛒';
+      const roleLabel =
+        user.role === 'seller'
+          ? 'Farmer'
+          : user.role === 'delivery'
+          ? 'Delivery'
+          : user.role.charAt(0).toUpperCase() + user.role.slice(1);
       authArea.innerHTML = `
         <button type="button" class="user-pill-btn" id="openDashboardNavBtn">
           <span>${roleEmoji}</span>
@@ -1900,20 +2148,37 @@
       $('openDashboardNavBtn').addEventListener('click', () => switchView(user.role));
       $('navLogoutBtn').addEventListener('click', logoutUser);
 
+      if ($('mobilePortalBtns')) $('mobilePortalBtns').classList.add('hidden');
+      mobileAuthBtn.classList.remove('hidden');
       mobileAuthBtn.textContent = '🚪 Sign Out (' + user.name.split(' ')[0] + ')';
       mobileDashBtn.classList.remove('hidden');
       mobileDashBtn.textContent = `📊 ${roleLabel} Dashboard`;
     } else {
-      authArea.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="openAuthBtn">${t('loginRegister')}</button>`;
-      $('openAuthBtn').addEventListener('click', () => openAuthModal('login', 'buyer'));
-      mobileAuthBtn.textContent = `🔐 ${t('loginRegister')}`;
+      authArea.innerHTML = `
+        <div class="auth-portal-btns">
+          <button type="button" class="btn btn-outline btn-sm" id="openAuthBtn" data-open-auth="buyer">🛒 Buyer Login</button>
+          <button type="button" class="btn btn-outline btn-sm" data-open-auth="seller">🌾 Seller Login</button>
+          <button type="button" class="btn btn-outline btn-sm" data-open-auth="delivery">🚚 Delivery Login</button>
+        </div>
+      `;
+      if ($('mobilePortalBtns')) $('mobilePortalBtns').classList.remove('hidden');
+      mobileAuthBtn.classList.add('hidden');
       mobileDashBtn.classList.add('hidden');
     }
+
+    document.querySelectorAll('footer [data-open-auth]').forEach((btn) => {
+      if (user) {
+        btn.classList.toggle('hidden', btn.dataset.openAuth !== user.role);
+      } else {
+        btn.classList.remove('hidden');
+      }
+    });
 
     const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
     $('cartBadge').textContent = totalItems;
     $('mobileCartBadge').textContent = totalItems;
     $('drawerCartCount').textContent = totalItems;
+    if ($('buyerDashCartBadge')) $('buyerDashCartBadge').textContent = totalItems;
     $('currencyLabel').textContent = state.currency === 'INR' ? '₹ INR' : '$ USD';
   }
 
@@ -2035,8 +2300,14 @@
 
   function renderProductCardHtml(p) {
     const discountPct = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
-    const inWish = state.wishlist.includes(p.id);
+    const inWish = getWishlist().includes(p.id);
     const outOfStock = p.stock <= 0;
+    const purchaseStats = getProductPurchaseStats(p.id);
+    const sellerDisplay = getSellerName(p.farmerId, p.farmerName);
+    const buyerNamesText =
+      purchaseStats.buyerNames.length > 0
+        ? `Bought by: <strong>${escapeHtml(purchaseStats.buyerNames.join(', '))}</strong>`
+        : 'Bought by: No buyers yet';
     return `
       <article class="product-card">
         <div class="product-media" data-open-product="${p.id}">
@@ -2053,7 +2324,12 @@
             <span class="product-rating">★ ${p.rating} (${p.reviewsCount})</span>
           </div>
           <h3 class="product-title" data-open-product="${p.id}">${escapeHtml(p.name)}</h3>
+          <button type="button" class="link-btn product-seller-link" data-open-farmer="${p.farmerId}">👨‍🌾 Seller: <strong>${escapeHtml(sellerDisplay)}</strong></button>
           <div class="product-farmer">📍 ${escapeHtml(p.origin)} • ${escapeHtml(p.harvestDate)}</div>
+          <div class="product-buyers-pill ${purchaseStats.buyersCount === 0 ? 'is-zero' : ''}" data-buyers-count="${purchaseStats.buyersCount}">
+            🛒 <strong>${purchaseStats.buyersCount}</strong> ${purchaseStats.buyersCount === 1 ? 'person bought' : 'people bought'} • <strong>${purchaseStats.unitsSold}</strong> sold
+          </div>
+          <div class="product-buyers-names">${buyerNamesText}</div>
           <p class="product-desc">${escapeHtml(p.description)}</p>
           <div class="product-price-row">
             <div>
@@ -2134,6 +2410,8 @@
   function openProductModal(productId) {
     const p = state.products.find((item) => item.id === productId);
     if (!p) return;
+    const purchaseStats = getProductPurchaseStats(p.id);
+    const sellerDisplay = getSellerName(p.farmerId, p.farmerName);
 
     const reviewsHtml = (p.reviews || [])
       .map(
@@ -2157,10 +2435,13 @@
         <div>
           <span class="section-kicker">${escapeHtml(p.category)}</span>
           <h2 style="font-family:var(--font-serif);margin:2px 0 8px;">${escapeHtml(p.name)}</h2>
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
             <strong style="color:var(--amber-600);">★ ${p.rating}</strong>
             <span style="color:var(--text-muted);font-size:0.86rem;">(${p.reviewsCount} verified reviews)</span>
             <span class="badge-organic">${p.stock > 0 ? `In Stock (${p.stock})` : 'Out of Stock'}</span>
+            <span class="product-buyers-pill ${purchaseStats.buyersCount === 0 ? 'is-zero' : ''}" style="margin-bottom:0;">
+              🛒 <strong>${purchaseStats.buyersCount}</strong> ${purchaseStats.buyersCount === 1 ? 'person bought' : 'people bought'} • <strong>${purchaseStats.unitsSold}</strong> sold
+            </span>
           </div>
           <div class="detail-meta-pills">
             <span class="info-chip">📍 ${escapeHtml(p.origin)}</span>
@@ -2168,9 +2449,15 @@
             ${p.isOrganic ? '<span class="info-chip">✓ Certified Organic</span>' : ''}
           </div>
           <p style="color:var(--text-muted);font-size:0.94rem;margin:0 0 14px;">${escapeHtml(p.description)}</p>
+          <div class="detail-buyers-box">
+            <div><strong>👨‍🌾 Seller:</strong> ${escapeHtml(sellerDisplay)}</div>
+            <div style="margin-top:4px;"><strong>🛒 Bought By (${purchaseStats.buyersCount}):</strong> ${
+              purchaseStats.buyerSummaries.length ? escapeHtml(purchaseStats.buyerSummaries.join(', ')) : 'No buyers yet — be the first to buy!'
+            }</div>
+          </div>
           <div style="margin-bottom:14px;">
             <button type="button" class="link-btn" style="color:var(--forest-700);font-weight:700;font-size:0.88rem;" data-open-farmer="${p.farmerId}">
-              👨‍🌾 Grown by ${escapeHtml(p.farmerName)} →
+              👨‍🌾 View Seller Profile: ${escapeHtml(sellerDisplay)} →
             </button>
           </div>
           <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:16px;">
@@ -2428,7 +2715,7 @@
       .map(
         ({ product: p, qty, lineTotal }) => `
       <div class="chk-item-row">
-        <span>${qty} × ${escapeHtml(p.name)} <small style="color:var(--text-muted)">(${escapeHtml(p.unit)})</small></span>
+        <span>${qty} × ${escapeHtml(p.name)} <small style="color:var(--text-muted)">(${escapeHtml(p.unit)} • 👨‍🌾 ${escapeHtml(getSellerName(p.farmerId, p.farmerName))})</small></span>
         <strong>${formatMoney(lineTotal)}</strong>
       </div>`
       )
@@ -2447,7 +2734,7 @@
   function processCheckoutSubmission(e) {
     e.preventDefault();
     const sourceItems = ui.checkoutItems || state.cart;
-    const { enriched, grandTotal } = calculateTotals(sourceItems);
+    const { enriched, delivery, grandTotal } = calculateTotals(sourceItems);
     if (!enriched.length) return;
 
     const destVal = $('chkCity').value.trim();
@@ -2490,16 +2777,19 @@
         deliverySlot: $('chkDeliverySlot').value,
         paymentMethod: method,
         stage: 0,
+        deliveryFee: delivery,
         total: grandTotal,
         createdAt: new Date().toLocaleString(),
-        driver: { name: 'Ramesh Pawar', phone: '+91 98220 44109', vehicle: 'C2M Cold-Chain #42' },
+        driverId: null,
+        driver: { name: 'Pending Pickup Assignment', phone: 'Assigning nearby driver', vehicle: 'C2M Cold-Chain Fleet' },
         items: enriched.map(({ product, qty }) => ({
           productId: product.id,
           name: product.name,
           price: product.price,
           qty,
           unit: product.unit,
-          farmerId: product.farmerId
+          farmerId: product.farmerId,
+          farmerName: getSellerName(product.farmerId, product.farmerName)
         }))
       };
 
@@ -2509,9 +2799,7 @@
         state.couponCode = null;
       }
       ui.checkoutItems = null;
-      saveState();
-      updateNavUI();
-      renderCatalog();
+      syncAllDashboards();
       closeModal('checkoutModal');
       closeCartDrawer();
       showToast(`Payment successful! Order ${newOrderId} placed 🎉`);
@@ -2520,25 +2808,165 @@
   }
 
   /* ========================================================================
-     INTERACTIVE ORDER TRACKING WITH LIVE SVG ROUTE MAP
+     INTERACTIVE ORDER TRACKING WITH LIVE GPS MAP (LEAFLET + VECTOR FALLBACK)
      ======================================================================== */
+  function getLatLngForPlace(name, fallback = [19.076, 72.8777]) {
+    if (!name) return fallback;
+    if (LATLNG_COORDS[name]) return LATLNG_COORDS[name];
+    const clean = name.toLowerCase();
+    const matchKey = Object.keys(LATLNG_COORDS).find((k) => k.toLowerCase().includes(clean.split(',')[0]));
+    return matchKey ? LATLNG_COORDS[matchKey] : fallback;
+  }
+
+  function haversineKm(c1, c2) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(c2[0] - c1[0]);
+    const dLon = toRad(c2[1] - c1[1]);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function interpolateLatLng(c1, c2, t) {
+    return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t];
+  }
+
+  function formatCoords(coord) {
+    const latDir = coord[0] >= 0 ? 'N' : 'S';
+    const lngDir = coord[1] >= 0 ? 'E' : 'W';
+    return `${Math.abs(coord[0]).toFixed(2)}° ${latDir}, ${Math.abs(coord[1]).toFixed(2)}° ${lngDir}`;
+  }
+
+  function stopLiveTrackingTicker() {
+    if (liveTrackingTimer) {
+      clearInterval(liveTrackingTimer);
+      liveTrackingTimer = null;
+    }
+  }
+
+  function startLiveTrackingTicker() {
+    stopLiveTrackingTicker();
+    if (!ui.liveGpsEnabled) return;
+    liveTrackingTimer = setInterval(() => {
+      const modal = $('trackingModal');
+      if (!modal || modal.classList.contains('hidden')) {
+        stopLiveTrackingTicker();
+        return;
+      }
+      const order = state.orders.find((o) => o.id.toUpperCase() === (ui.trackingOrderId || '').toUpperCase());
+      if (!order || order.stage >= 4) return;
+      ui.liveProgressOffset = (ui.liveProgressOffset + 0.015) % 0.14;
+      renderTrackingView(true);
+    }, 900);
+  }
+
+  function renderLeafletTrackingMap(order, t, originLatLng, destLatLng, curLatLng, orderSellersLabel, isWorld, skipFitBounds) {
+    if (typeof L === 'undefined') return false;
+    const mapEl = $('liveLeafletMap');
+    if (!mapEl) return false;
+
+    if (!leafletMapInstance) {
+      leafletMapInstance = L.map('liveLeafletMap', { zoomControl: false, attributionControl: true });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(leafletMapInstance);
+      leafletRouteLayer = L.layerGroup().addTo(leafletMapInstance);
+    }
+
+    leafletRouteLayer.clearLayers();
+
+    const midLatLng = [
+      (originLatLng[0] + destLatLng[0]) / 2 + (isWorld ? 4 : 1.1),
+      (originLatLng[1] + destLatLng[1]) / 2
+    ];
+    const fullPathPoints = [];
+    for (let i = 0; i <= 24; i++) {
+      const s = i / 24;
+      fullPathPoints.push([
+        (1 - s) * (1 - s) * originLatLng[0] + 2 * (1 - s) * s * midLatLng[0] + s * s * destLatLng[0],
+        (1 - s) * (1 - s) * originLatLng[1] + 2 * (1 - s) * s * midLatLng[1] + s * s * destLatLng[1]
+      ]);
+    }
+    const doneSteps = Math.max(1, Math.round(t * 24));
+    const completedPathPoints = fullPathPoints.slice(0, doneSteps + 1);
+    const livePoint = completedPathPoints[completedPathPoints.length - 1] || curLatLng;
+
+    L.polyline(fullPathPoints, { color: '#64748b', weight: 3.5, dashArray: '7 7', opacity: 0.85 }).addTo(leafletRouteLayer);
+    L.polyline(completedPathPoints, { color: '#1b4332', weight: 4.5, opacity: 0.95 }).addTo(leafletRouteLayer);
+
+    const originIcon = L.divIcon({
+      className: '',
+      html: '<div class="leaflet-pin-badge leaflet-pin-origin">🌾</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    const destIcon = L.divIcon({
+      className: '',
+      html: '<div class="leaflet-pin-badge leaflet-pin-dest">🏠</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    const courierIcon = L.divIcon({
+      className: '',
+      html: `<div class="leaflet-live-courier">${isWorld ? '✈️' : '🚚'}</div>`,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
+    });
+
+    L.marker(originLatLng, { icon: originIcon })
+      .bindPopup(`<strong>🌾 Farm Origin</strong><br/>${escapeHtml(order.origin)}<br/>Seller: ${escapeHtml(orderSellersLabel)}`)
+      .addTo(leafletRouteLayer);
+
+    L.marker(destLatLng, { icon: destIcon })
+      .bindPopup(`<strong>🏠 Destination</strong><br/>${escapeHtml(order.destination)}<br/>Buyer: ${escapeHtml(order.buyerName)}`)
+      .addTo(leafletRouteLayer);
+
+    L.marker(livePoint, { icon: courierIcon })
+      .bindPopup(
+        `<strong>${isWorld ? '✈️ Live Cargo' : '🚚 Live Courier'}</strong><br/>Order: ${order.id}<br/>Status: ${ORDER_STAGES[order.stage].label}<br/>Buyer: ${escapeHtml(order.buyerName)}`
+      )
+      .addTo(leafletRouteLayer);
+
+    if (!skipFitBounds) {
+      setTimeout(() => {
+        if (!leafletMapInstance) return;
+        leafletMapInstance.invalidateSize();
+        if (isWorld && !GLOBAL_DEST_NAMES.has(order.destination)) {
+          leafletMapInstance.setView([20.5, 78.9], 2);
+        } else {
+          const bounds = L.latLngBounds([originLatLng, destLatLng, livePoint]);
+          leafletMapInstance.fitBounds(bounds.pad(0.28), { maxZoom: isWorld ? 5 : 9 });
+        }
+      }, 40);
+    }
+
+    return true;
+  }
+
   function openTrackingModal(orderId) {
     if (orderId) ui.trackingOrderId = orderId;
     else if (!state.orders.some((o) => o.id === ui.trackingOrderId) && state.orders.length) {
       ui.trackingOrderId = state.orders[0].id;
     }
+    const activeOrd = state.orders.find((o) => o.id.toUpperCase() === (ui.trackingOrderId || '').toUpperCase());
+    ui.mapMode = activeOrd && GLOBAL_DEST_NAMES.has(activeOrd.destination) ? 'world' : 'india';
+    ui.liveProgressOffset = 0;
     ui.mapZoom = 1;
-    renderTrackingView();
     openModal('trackingModal');
+    renderTrackingView(false);
+    startLiveTrackingTicker();
   }
 
-  function renderTrackingView() {
+  function renderTrackingView(isLiveTick = false) {
     // Quick pills for available orders
     $('trackQuickPills').innerHTML = state.orders
       .slice(0, 5)
       .map(
         (o) =>
-          `<button type="button" class="cat-pill ${o.id === ui.trackingOrderId ? 'active' : ''}" data-track-id="${o.id}">${o.id} (${ORDER_STAGES[o.stage].label})</button>`
+          `<button type="button" class="cat-pill ${o.id === ui.trackingOrderId ? 'active' : ''}" data-track-id="${o.id}">${o.id} (${escapeHtml(o.buyerName)} • ${ORDER_STAGES[o.stage].label})</button>`
       )
       .join('');
 
@@ -2546,20 +2974,79 @@
     if (!order) {
       $('trackingInfoCol').innerHTML = `<div class="empty-state"><h3>Order not found</h3><p>Check the Order ID or pick a recent order above.</p></div>`;
       $('orderTrackingSvg').innerHTML = '';
+      if ($('liveLeafletMap')) $('liveLeafletMap').classList.add('hidden');
       return;
     }
 
+    const orderSellersList = [...new Set((order.items || []).map((i) => getSellerName(i.farmerId, i.farmerName)))];
+    const orderSellersLabel = orderSellersList.join(', ') || 'Verified Farmer';
+    const isWorld = ui.mapMode === 'world' || GLOBAL_DEST_NAMES.has(order.destination);
+    ui.mapMode = isWorld ? 'world' : 'india';
+
+    document.querySelectorAll('#mapModeSwitch .map-mode-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mapMode === ui.mapMode);
+    });
+
+    const gpsBtn = $('toggleLiveGpsBtn');
+    if (gpsBtn) {
+      gpsBtn.classList.toggle('active', ui.liveGpsEnabled && order.stage < 4);
+      gpsBtn.textContent = order.stage >= 4 ? '✓ Delivered' : ui.liveGpsEnabled ? '● Live GPS' : '⏸ Paused';
+    }
+
+    const styleBtn = $('toggleMapStyleBtn');
+    const hasLeaflet = typeof L !== 'undefined';
+    const useLeaflet = hasLeaflet && ui.mapRenderer === 'leaflet';
+    if (styleBtn) {
+      styleBtn.textContent = useLeaflet ? '🗺️ Street Map' : '🧭 Vector Map';
+    }
+
     $('trackOrderIdInput').value = order.id;
-    $('mapRouteLabel').textContent = `Route: ${order.origin} ➔ ${order.destination}`;
+    $('mapRouteLabel').textContent = `${isWorld ? '🌍 World' : '🇮🇳 India'} Live Route: ${order.origin} ➔ ${order.destination} • Buyer: ${order.buyerName}`;
 
-    const start = MAP_COORDS[order.origin] || { x: 180, y: 270 };
-    const end = MAP_COORDS[order.destination] || { x: 640, y: 240 };
+    // Progress t along route [0..1] including smooth live micro-movement when < Delivered
+    const progressByStage = [0.05, 0.28, 0.56, 0.82, 1.0];
+    const baseT = progressByStage[order.stage] ?? 0.5;
+    const t = order.stage >= 4 ? 1.0 : Math.min(0.96, baseT + (ui.liveGpsEnabled ? ui.liveProgressOffset : 0));
+
+    // Real GPS coordinates + Haversine distance
+    const originLatLng = getLatLngForPlace(order.origin, [16.9902, 73.312]);
+    const destLatLng = getLatLngForPlace(order.destination, [19.076, 72.8777]);
+    const curLatLng = interpolateLatLng(originLatLng, destLatLng, t);
+    const totalKm = Math.max(25, haversineKm(originLatLng, destLatLng));
+    const remainingKm = order.stage >= 4 ? 0 : Math.max(1, Math.round(totalKm * (1 - t)));
+    const speedKmh = order.stage >= 4 ? 0 : isWorld ? 780 : 54;
+
+    if ($('mapLiveCoordsBadge')) {
+      $('mapLiveCoordsBadge').textContent =
+        order.stage >= 4
+          ? `✅ Delivered at ${formatCoords(destLatLng)}`
+          : `📡 GPS: ${formatCoords(curLatLng)} • ${speedKmh} km/h`;
+    }
+
+    // Leaflet Real Map OR Vector Map Fallback
+    if ($('liveLeafletMap')) {
+      if (useLeaflet) {
+        $('liveLeafletMap').classList.remove('hidden');
+        $('orderTrackingSvg').classList.add('hidden');
+        renderLeafletTrackingMap(order, t, originLatLng, destLatLng, curLatLng, orderSellersLabel, isWorld, isLiveTick);
+      } else {
+        $('liveLeafletMap').classList.add('hidden');
+        $('orderTrackingSvg').classList.remove('hidden');
+      }
+    }
+
+    const coordsSource = isWorld ? WORLD_COORDS : MAP_COORDS;
+    const defaultStart = isWorld ? { x: 555, y: 218 } : { x: 305, y: 280 };
+    const defaultEnd = isWorld ? { x: 565, y: 222 } : { x: 405, y: 265 };
+    const start = coordsSource[order.origin] || defaultStart;
+    let end = coordsSource[order.destination] || defaultEnd;
+    if (start.x === end.x && start.y === end.y) {
+      end = { x: end.x + 28, y: end.y - 18 };
+    }
     const midX = (start.x + end.x) / 2;
-    const midY = Math.min(start.y, end.y) - 55;
+    const arcLift = isWorld ? 65 : 55;
+    const midY = Math.max(28, Math.min(start.y, end.y) - arcLift);
 
-    // Progress t along quadratic Bezier [0..1]
-    const progressByStage = [0.04, 0.25, 0.56, 0.84, 1.0];
-    const t = progressByStage[order.stage] ?? 0.5;
     const truckX = (1 - t) * (1 - t) * start.x + 2 * (1 - t) * t * midX + t * t * end.x;
     const truckY = (1 - t) * (1 - t) * start.y + 2 * (1 - t) * t * midY + t * t * end.y;
 
@@ -2569,67 +3056,115 @@
     const hub2X = (1 - 0.72) * (1 - 0.72) * start.x + 2 * (1 - 0.72) * 0.72 * midX + 0.72 * 0.72 * end.x;
     const hub2Y = (1 - 0.72) * (1 - 0.72) * start.y + 2 * (1 - 0.72) * 0.72 * midY + 0.72 * 0.72 * end.y;
 
+    const indiaMapBg = `
+      <rect width="800" height="440" fill="#dff0f7"/>
+      <rect width="800" height="440" fill="url(#mapGrid)" opacity="0.5"/>
+      <!-- India Mainland Silhouette -->
+      <path d="M 358 34 L 386 38 L 418 54 L 412 84 L 434 114 L 478 128 L 502 114 L 520 120 L 548 104 L 580 124 L 560 156 L 548 182 L 530 166 L 506 168 L 488 184 L 468 205 L 444 236 L 416 268 L 392 312 L 384 352 L 358 394 L 344 404 L 332 384 L 318 338 L 302 292 L 294 256 L 274 236 L 246 226 L 250 198 L 274 176 L 272 146 L 302 116 L 326 88 L 342 54 Z" fill="#d9efd8" stroke="#2d6a4f" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Sri Lanka Island -->
+      <path d="M 372 406 Q 384 404 384 420 Q 380 432 370 426 Q 366 414 372 406 Z" fill="#d9efd8" stroke="#2d6a4f" stroke-width="1.5"/>
+      <!-- Regional Water & Map Labels -->
+      <text x="165" y="305" text-anchor="middle" font-size="12" font-weight="700" fill="#5c8a9e" letter-spacing="1.5">ARABIAN SEA</text>
+      <text x="530" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#5c8a9e" letter-spacing="1.5">BAY OF BENGAL</text>
+      <text x="366" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2d6a4f" opacity="0.7">Delhi</text>
+      <text x="374" y="294" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2d6a4f" opacity="0.7">Hyderabad</text>
+      <text x="354" y="354" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2d6a4f" opacity="0.7">Bengaluru</text>
+      <text x="456" y="256" text-anchor="start" font-size="9.5" font-weight="700" fill="#2d6a4f" opacity="0.7">Vizag / Araku</text>
+      <text x="42" y="32" font-size="12" font-weight="800" fill="#163828">🇮🇳 INDIA COLD-CHAIN TRACKING</text>
+    `;
+
+    const worldMapBg = `
+      <rect width="800" height="440" fill="#dceef8"/>
+      <rect width="800" height="440" fill="url(#mapGrid)" opacity="0.45"/>
+      <!-- Equator & Tropic lines -->
+      <line x1="0" y1="245" x2="800" y2="245" stroke="#9ec5db" stroke-width="1" stroke-dasharray="5 5"/>
+      <!-- North America -->
+      <path d="M 62 66 L 160 54 L 245 78 L 238 135 L 210 165 L 185 205 L 152 215 L 122 175 L 88 140 Z" fill="#d7ecd6" stroke="#4a7c59" stroke-width="1.5"/>
+      <!-- South America -->
+      <path d="M 198 228 L 265 245 L 296 288 L 268 355 L 235 404 L 215 365 L 204 288 Z" fill="#d7ecd6" stroke="#4a7c59" stroke-width="1.5"/>
+      <!-- Europe -->
+      <path d="M 358 64 L 442 58 L 468 95 L 445 142 L 385 146 L 365 116 Z" fill="#d7ecd6" stroke="#4a7c59" stroke-width="1.5"/>
+      <!-- Africa -->
+      <path d="M 366 164 L 452 162 L 492 216 L 472 296 L 434 364 L 402 315 L 368 238 Z" fill="#d7ecd6" stroke="#4a7c59" stroke-width="1.5"/>
+      <!-- Asia -->
+      <path d="M 462 62 L 620 55 L 725 88 L 712 164 L 664 218 L 626 266 L 592 232 L 542 204 L 482 188 L 458 142 Z" fill="#d7ecd6" stroke="#4a7c59" stroke-width="1.5"/>
+      <!-- Highlighted India Origin Hub -->
+      <path d="M 544 192 L 568 192 L 575 215 L 558 242 L 544 216 Z" fill="#95d5b2" stroke="#1b4332" stroke-width="2"/>
+      <!-- Australia -->
+      <path d="M 632 296 L 715 292 L 740 342 L 710 384 L 642 368 Z" fill="#d7ecd6" stroke="#4a7c59" stroke-width="1.5"/>
+      <text x="558" y="256" text-anchor="middle" font-size="10" font-weight="800" fill="#163828">INDIA</text>
+      <text x="155" y="135" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a7c59">NORTH AMERICA</text>
+      <text x="415" y="110" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a7c59">EUROPE</text>
+      <text x="430" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a7c59">AFRICA</text>
+      <text x="615" y="128" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a7c59">ASIA</text>
+      <text x="685" y="340" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a7c59">AUSTRALIA</text>
+      <text x="36" y="32" font-size="12" font-weight="800" fill="#163828">🌍 WORLD EXPORT &amp; LOGISTICS TRACKING</text>
+    `;
+
+    const clampX = (val) => Math.max(92, Math.min(708, val));
+    const clampY = (val) => Math.max(46, Math.min(410, val));
+    const originShort = order.origin.split(',')[0];
+    const destShort = order.destination.split(',')[0];
+    const sellerShort = orderSellersLabel.split('(')[0].trim();
+
     const svgEl = $('orderTrackingSvg');
     svgEl.style.transform = `scale(${ui.mapZoom})`;
     svgEl.innerHTML = `
       <defs>
         <pattern id="mapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#cde2d0" stroke-width="1"/>
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#b6d4e3" stroke-width="1"/>
         </pattern>
       </defs>
-      <rect width="800" height="440" fill="#e5f0e7"/>
-      <rect width="800" height="440" fill="url(#mapGrid)"/>
-      <!-- Decorative geographic contours & river -->
-      <path d="M0 160 Q 180 120, 390 190 T 800 140" fill="none" stroke="#c3e0ea" stroke-width="18" stroke-linecap="round" opacity="0.75"/>
-      <ellipse cx="145" cy="110" rx="95" ry="50" fill="#d3e6d6" opacity="0.7"/>
-      <ellipse cx="670" cy="370" rx="110" ry="55" fill="#d3e6d6" opacity="0.7"/>
-      <path d="M60 390 Q 320 330, 560 390 T 790 320" fill="none" stroke="#d0e2d2" stroke-width="8" stroke-dasharray="10 10"/>
+      ${isWorld ? worldMapBg : indiaMapBg}
 
       <!-- Dashed Full Route -->
-      <path d="M ${start.x} ${start.y} Q ${midX} ${midY} ${end.x} ${end.y}" fill="none" stroke="#94b39f" stroke-width="5" stroke-dasharray="9 7"/>
+      <path d="M ${start.x} ${start.y} Q ${midX} ${midY} ${end.x} ${end.y}" fill="none" stroke="#7c9e8b" stroke-width="4.5" stroke-dasharray="9 7"/>
       <!-- Completed Route Highlight -->
-      <path d="M ${start.x} ${start.y} Q ${(start.x + truckX) / 2} ${Math.min(start.y, truckY) - 24} ${truckX} ${truckY}" fill="none" stroke="#1b4332" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M ${start.x} ${start.y} Q ${(start.x + truckX) / 2} ${Math.max(24, Math.min(start.y, truckY) - 22)} ${truckX} ${truckY}" fill="none" stroke="#1b4332" stroke-width="5" stroke-linecap="round"/>
 
       <!-- Intermediate Hubs -->
-      <circle cx="${hub1X}" cy="${hub1Y}" r="7" fill="${order.stage >= 1 ? '#2d6a4f' : '#ffffff'}" stroke="#1b4332" stroke-width="2.5"/>
-      <text x="${hub1X}" y="${hub1Y + 20}" text-anchor="middle" font-size="11" font-weight="700" fill="#163828">Collection Hub</text>
+      <circle cx="${hub1X}" cy="${hub1Y}" r="6.5" fill="${order.stage >= 1 ? '#2d6a4f' : '#ffffff'}" stroke="#1b4332" stroke-width="2.2"/>
+      <text x="${hub1X}" y="${hub1Y + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#163828">${isWorld ? 'Export Hub' : 'Collection Hub'}</text>
 
-      <circle cx="${hub2X}" cy="${hub2Y}" r="7" fill="${order.stage >= 3 ? '#2d6a4f' : '#ffffff'}" stroke="#1b4332" stroke-width="2.5"/>
-      <text x="${hub2X}" y="${hub2Y + 20}" text-anchor="middle" font-size="11" font-weight="700" fill="#163828">City Cold-Hub</text>
+      <circle cx="${hub2X}" cy="${hub2Y}" r="6.5" fill="${order.stage >= 3 ? '#2d6a4f' : '#ffffff'}" stroke="#1b4332" stroke-width="2.2"/>
+      <text x="${hub2X}" y="${hub2Y + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#163828">${isWorld ? 'Customs & Cold-Hub' : 'City Cold-Hub'}</text>
 
-      <!-- Farm Origin Pin -->
-      <circle cx="${start.x}" cy="${start.y}" r="14" fill="#1b4332"/>
-      <text x="${start.x}" y="${start.y + 4}" text-anchor="middle" font-size="13">🌾</text>
-      <rect x="${start.x - 68}" y="${start.y - 38}" width="136" height="22" rx="11" fill="#163828"/>
-      <text x="${start.x}" y="${start.y - 23}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${escapeXml(order.origin.split(',')[0])} Farm</text>
+      <!-- Farm Origin / Seller Pin -->
+      <circle cx="${start.x}" cy="${start.y}" r="13" fill="#1b4332"/>
+      <text x="${start.x}" y="${start.y + 4}" text-anchor="middle" font-size="12">🌾</text>
+      <rect x="${clampX(start.x) - 86}" y="${clampY(start.y) - 38}" width="172" height="22" rx="11" fill="#163828"/>
+      <text x="${clampX(start.x)}" y="${clampY(start.y) - 23}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Seller: ${escapeXml(sellerShort)} (${escapeXml(originShort)})</text>
 
-      <!-- Destination Pin -->
-      <circle cx="${end.x}" cy="${end.y}" r="14" fill="#d97706"/>
-      <text x="${end.x}" y="${end.y + 4}" text-anchor="middle" font-size="13">🏠</text>
-      <rect x="${end.x - 66}" y="${end.y - 38}" width="132" height="22" rx="11" fill="#d97706"/>
-      <text x="${end.x}" y="${end.y - 23}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${escapeXml(order.destination.split(',')[0])} Doorstep</text>
+      <!-- Destination / Buyer Pin -->
+      <circle cx="${end.x}" cy="${end.y}" r="13" fill="#d97706"/>
+      <text x="${end.x}" y="${end.y + 4}" text-anchor="middle" font-size="12">🏠</text>
+      <rect x="${clampX(end.x) - 86}" y="${clampY(end.y) + 18}" width="172" height="22" rx="11" fill="#d97706"/>
+      <text x="${clampX(end.x)}" y="${clampY(end.y) + 33}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Buyer: ${escapeXml(order.buyerName)} (${escapeXml(destShort)})</text>
 
-      <!-- Animated Live Cold-Chain Truck -->
+      <!-- Animated Live Cold-Chain Courier -->
       <g transform="translate(${truckX}, ${truckY})">
-        <circle r="22" fill="#f59e0b" opacity="0.28">
-          <animate attributeName="r" values="16;28;16" dur="1.8s" repeatCount="indefinite"/>
+        <circle r="21" fill="#f59e0b" opacity="0.28">
+          <animate attributeName="r" values="15;27;15" dur="1.8s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0.45;0.05;0.45" dur="1.8s" repeatCount="indefinite"/>
         </circle>
-        <circle r="15" fill="#ffffff" stroke="#163828" stroke-width="3"/>
-        <text y="5" text-anchor="middle" font-size="15">🚚</text>
+        <circle r="14" fill="#ffffff" stroke="#163828" stroke-width="2.8"/>
+        <text y="5" text-anchor="middle" font-size="14">${isWorld ? '✈️' : '🚚'}</text>
       </g>
     `;
 
     // Telemetry updates
-    const distances = [480, 360, 185, 18, 0];
     const etas = ['Tomorrow, 11:00 AM', 'Tomorrow, 9:00 AM', 'Today, 6:30 PM', 'Arriving in 22 mins', 'Delivered ✓'];
     $('telTemp').textContent = order.stage === 4 ? 'Handed Over' : '4.2°C';
     $('telHumidity').textContent = '76%';
-    $('telDistance').textContent = `${distances[order.stage] ?? 0} km`;
+    $('telDistance').textContent = `${remainingKm.toLocaleString('en-IN')} km`;
     $('telEta').textContent = etas[order.stage] ?? 'On Time';
 
     $('simulateStepBtn').disabled = order.stage >= 4;
     $('simulateStepBtn').textContent = order.stage >= 4 ? 'Delivered ✓' : 'Simulate Next Stop ▶';
+
+    if (isLiveTick && $('trackingInfoCol').innerHTML) {
+      return;
+    }
 
     // Timeline & Order info
     const timelineHtml = ORDER_STAGES.map((st, idx) => {
@@ -2642,13 +3177,22 @@
         </div>`;
     }).join('');
 
+    const orderItemsMini = (order.items || [])
+      .map((i) => `${i.qty} × ${escapeHtml(i.name)}`)
+      .join(', ');
+
     $('trackingInfoCol').innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <strong style="font-size:1rem;">${order.id}</strong>
         <span class="status-badge status-${order.stage}">${ORDER_STAGES[order.stage].label}</span>
       </div>
+      <div class="detail-buyers-box" style="margin-bottom:12px;">
+        <div><strong>🛒 Bought By (Buyer):</strong> ${escapeHtml(order.buyerName)}</div>
+        <div style="margin-top:3px;"><strong>👨‍🌾 Sold By (Seller):</strong> ${escapeHtml(orderSellersLabel)}</div>
+        <div style="margin-top:3px;font-size:0.78rem;"><strong>📦 Items:</strong> ${orderItemsMini}</div>
+      </div>
       <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;">
-        <div><strong>Recipient:</strong> ${escapeHtml(order.buyerName)}</div>
+        <div><strong>Destination:</strong> ${escapeHtml(order.destination)}</div>
         <div><strong>Address:</strong> ${escapeHtml(order.address)}</div>
         <div><strong>Total Paid:</strong> ${formatMoney(order.total)} (${order.paymentMethod.toUpperCase()})</div>
       </div>
@@ -2665,39 +3209,158 @@
      AUTHENTICATION (BUYER, SELLER, ADMIN)
      ======================================================================== */
   function openAuthModal(mode = 'login', role = 'buyer') {
+    const activeUser = getCurrentUser();
+    if (activeUser && activeUser.role !== role) {
+      const activeRoleLabel =
+        activeUser.role === 'seller' ? 'Seller / Farmer' : activeUser.role === 'delivery' ? 'Delivery Partner' : 'Buyer';
+      showToast(`Already signed in as ${activeRoleLabel}. Sign Out first to open another login.`);
+      switchView(activeUser.role);
+      return;
+    }
+    if (activeUser && activeUser.role === role) {
+      switchView(activeUser.role);
+      return;
+    }
     ui.authMode = mode;
     ui.authRole = role;
+    if ($('loginEmail')) $('loginEmail').value = '';
+    if ($('loginPassword')) $('loginPassword').value = '';
     syncAuthModalUI();
     openModal('authModal');
   }
 
   function syncAuthModalUI() {
+    const roleMeta = {
+      buyer: {
+        badge: '🛒 Buyer Portal Only',
+        badgeClass: 'role-pill role-buyer',
+        loginTitle: '🛒 Buyer Login',
+        regTitle: '🛒 Create Buyer Account',
+        sub: 'Sign in with your Buyer account to open only your Buyer Dashboard.',
+        btn: 'Sign In to Buyer Dashboard',
+        regBtn: 'Create Buyer Account',
+        placeholder: 'e.g. ananya@buyer.com'
+      },
+      seller: {
+        badge: '🌾 Seller / Farmer Portal Only',
+        badgeClass: 'role-pill role-seller',
+        loginTitle: '🌾 Seller / Farmer Login',
+        regTitle: '🌾 Register Farmer / Seller Account',
+        sub: 'Sign in with your Seller account to open only your Farm Dashboard.',
+        btn: 'Sign In to Farm Dashboard',
+        regBtn: 'Create Seller Account',
+        placeholder: 'e.g. rajesh@greenvalleyfarm.com'
+      },
+      delivery: {
+        badge: '🚚 Delivery Partner Portal Only',
+        badgeClass: 'role-pill role-delivery',
+        loginTitle: '🚚 Delivery Partner Login',
+        regTitle: '🚚 Register Delivery Partner Account',
+        sub: 'Sign in with your Delivery account to open only your Delivery Hub.',
+        btn: 'Sign In to Delivery Hub',
+        regBtn: 'Create Delivery Account',
+        placeholder: 'e.g. suresh@delivery.com'
+      }
+    };
+    const meta = roleMeta[ui.authRole] || roleMeta.buyer;
+
+    if ($('authSingleRoleBadge')) {
+      $('authSingleRoleBadge').textContent = meta.badge;
+      $('authSingleRoleBadge').className = meta.badgeClass;
+    }
+    if ($('authRoleSelector')) {
+      $('authRoleSelector').classList.add('hidden');
+    }
+
     $('authModeLoginBtn').classList.toggle('active', ui.authMode === 'login');
     $('authModeRegisterBtn').classList.toggle('active', ui.authMode === 'register');
     $('loginForm').classList.toggle('hidden', ui.authMode !== 'login');
     $('registerForm').classList.toggle('hidden', ui.authMode !== 'register');
 
+    $('authModalTitle').textContent = ui.authMode === 'login' ? meta.loginTitle : meta.regTitle;
+    $('authModalSubtitle').textContent = meta.sub;
+    $('loginSubmitBtn').textContent = meta.btn;
+    $('registerSubmitBtn').textContent = meta.regBtn;
+    $('loginEmail').placeholder = meta.placeholder;
+
     document.querySelectorAll('#authRoleSelector .role-option').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.role === ui.authRole);
     });
 
+    document.querySelectorAll('[data-demo-role]').forEach((btn) => {
+      btn.classList.toggle('hidden', btn.dataset.demoRole !== ui.authRole);
+    });
+
     $('sellerOnlyFields').classList.toggle('hidden', ui.authRole !== 'seller');
+    $('deliveryOnlyFields').classList.toggle('hidden', ui.authRole !== 'delivery');
     $('buyerAddressWrap').classList.toggle('hidden', ui.authRole !== 'buyer');
     $('regFarmName').required = ui.authRole === 'seller';
+    $('regVehicle').required = ui.authRole === 'delivery';
+    syncDemoButtonState();
+  }
+
+  function hasValidLoginInputs() {
+    const email = ($('loginEmail')?.value || '').trim().toLowerCase();
+    const pass = $('loginPassword')?.value || '';
+    return {
+      ok: email.includes('@') && email.length >= 4 && pass.length >= 4,
+      email,
+      pass
+    };
+  }
+
+  function syncDemoButtonState() {
+    const { ok } = hasValidLoginInputs();
+    const hintEl = $('demoLoginHint');
+    if (hintEl) {
+      hintEl.textContent = ok
+        ? 'Login details entered! Click below to open Demo:'
+        : 'Enter Email & Password above to enable Demo Login:';
+    }
+    document.querySelectorAll('[data-demo-role]').forEach((btn) => {
+      btn.classList.toggle('demo-btn-locked', !ok);
+      btn.classList.toggle('demo-btn-ready', ok);
+    });
   }
 
   function loginWithDemo(role) {
-    const demoUser = state.users.find((u) => u.role === role);
-    if (!demoUser) return;
-    state.currentUserId = demoUser.id;
+    const { ok, email, pass } = hasValidLoginInputs();
+    if (!ok) {
+      showToast('Please enter Email Address and Password above first!');
+      if ($('loginEmail') && !($('loginEmail').value || '').trim().includes('@')) {
+        $('loginEmail').focus();
+      } else if ($('loginPassword')) {
+        $('loginPassword').focus();
+      }
+      return;
+    }
+
+    const existingByEmail = state.users.find((u) => u.email.toLowerCase() === email);
+    if (existingByEmail && existingByEmail.role !== role && existingByEmail.role !== 'admin') {
+      const expectedName =
+        existingByEmail.role === 'seller'
+          ? 'Seller / Farmer'
+          : existingByEmail.role === 'delivery'
+          ? 'Delivery Partner'
+          : 'Buyer';
+      showToast(`This email is a ${expectedName} account. Please open ${expectedName} Login!`);
+      return;
+    }
+
+    const targetUser =
+      existingByEmail && existingByEmail.role === role && existingByEmail.password === pass
+        ? existingByEmail
+        : state.users.find((u) => u.role === role);
+    if (!targetUser) return;
+    setCurrentUserId(targetUser.id);
     saveState();
     closeModal('authModal');
-    showToast(`Signed in as ${demoUser.name} (${role.toUpperCase()})`);
+    showToast(`Signed in as ${targetUser.name} (${role.toUpperCase()})`);
     switchView(role);
   }
 
   function logoutUser() {
-    state.currentUserId = null;
+    setCurrentUserId(null);
     saveState();
     showToast('Signed out successfully.');
     switchView('storefront');
@@ -2720,13 +3383,42 @@
   }
 
   function renderOrderCardHtml(order, roleMode) {
+    const user = getCurrentUser();
+    const orderSellers = new Set();
     const chips = order.items
-      .map((i) => `<span class="order-item-chip">${i.qty} × ${escapeHtml(i.name)} (${formatMoney(i.price * i.qty)})</span>`)
+      .map((i) => {
+        const sName = getSellerName(i.farmerId, i.farmerName);
+        orderSellers.add(sName);
+        return `<span class="order-item-chip">${i.qty} × ${escapeHtml(i.name)} (${formatMoney(i.price * i.qty)}) • 👨‍🌾 ${escapeHtml(sName)}</span>`;
+      })
       .join('');
+    const sellersSummary = [...orderSellers].join(', ') || 'Verified Farmer';
 
     let actionBtns = `<button type="button" class="btn btn-primary btn-sm" data-track-order="${order.id}">🗺️ Track on Map</button>`;
-    if ((roleMode === 'seller' || roleMode === 'admin') && order.stage < 4) {
+    if (roleMode === 'buyer') {
+      actionBtns += `<button type="button" class="btn btn-outline btn-sm" data-reorder="${order.id}">🔄 Reorder</button>`;
+      if (order.stage === 0) {
+        actionBtns += `<button type="button" class="btn btn-danger-outline btn-sm" data-cancel-order="${order.id}">✕ Cancel</button>`;
+      }
+    }
+    if ((roleMode === 'seller' || roleMode === 'admin' || roleMode === 'delivery') && order.stage < 4) {
       actionBtns += `<button type="button" class="btn btn-amber btn-sm" data-advance-order="${order.id}">Advance ➔ ${ORDER_STAGES[order.stage + 1].label}</button>`;
+    }
+    if (roleMode === 'delivery' && order.stage < 4) {
+      actionBtns += `<button type="button" class="btn btn-primary btn-sm" data-mark-delivered="${order.id}">✅ Mark Delivered</button>`;
+    }
+    if (roleMode === 'delivery-open') {
+      actionBtns += `<button type="button" class="btn btn-outline btn-sm" data-claim-delivery="${order.id}">🚚 Claim Pickup</button>`;
+    }
+
+    let roleEarningsHtml = '';
+    if (roleMode === 'seller' && user) {
+      const myRev = order.items
+        .filter((i) => i.farmerId === user.id)
+        .reduce((sum, i) => sum + i.price * i.qty, 0);
+      roleEarningsHtml = `<span class="seller-earnings-pill">Your Share: ${formatMoney(myRev)}</span>`;
+    } else if ((roleMode === 'delivery' || roleMode === 'delivery-open')) {
+      roleEarningsHtml = `<span class="seller-earnings-pill">Payout: ${formatMoney(getOrderDeliveryPayout(order))}</span>`;
     }
 
     return `
@@ -2742,7 +3434,8 @@
         <div class="order-card-foot">
           <div>
             <strong>Total: ${formatMoney(order.total)}</strong>
-            <span style="font-size:0.8rem;color:var(--text-muted);margin-left:8px;">Buyer: ${escapeHtml(order.buyerName)} (${order.paymentMethod.toUpperCase()})</span>
+            ${roleEarningsHtml}
+            <span style="font-size:0.8rem;color:var(--text-muted);margin-left:8px;">Buyer: <strong>${escapeHtml(order.buyerName)}</strong> • Seller: <strong>${escapeHtml(sellersSummary)}</strong> (${order.paymentMethod.toUpperCase()})</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">${actionBtns}</div>
         </div>
@@ -2755,22 +3448,61 @@
     if (!user || user.role !== 'buyer') return;
 
     $('buyerWelcomeHeading').textContent = `Welcome, ${user.name}`;
-    const myOrders = state.orders.filter((o) => o.buyerId === user.id || o.buyerName === user.name);
-    const activeOrders = myOrders.filter((o) => o.stage < 4).length;
+    const myOrders = state.orders.filter((o) => o.buyerId === user.id);
+    const activeOrders = myOrders.filter((o) => o.stage < 4);
+    const deliveredOrders = myOrders.filter((o) => o.stage === 4);
     const totalSpent = myOrders.reduce((s, o) => s + o.total, 0);
+    const activeSpent = activeOrders.reduce((s, o) => s + o.total, 0);
+    const deliveredSpent = deliveredOrders.reduce((s, o) => s + o.total, 0);
+    const myWish = getWishlist();
+    const completionPct = myOrders.length ? Math.round((deliveredOrders.length / myOrders.length) * 100) : 0;
 
     $('buyerStatsGrid').innerHTML = `
-      <div class="dash-stat-card"><span>Total Orders</span><strong>${myOrders.length}</strong></div>
-      <div class="dash-stat-card"><span>Active Deliveries</span><strong>${activeOrders}</strong></div>
-      <div class="dash-stat-card"><span>Total Purchased</span><strong>${formatMoney(totalSpent)}</strong></div>
-      <div class="dash-stat-card"><span>Saved Produce</span><strong>${state.wishlist.length}</strong></div>
+      <div class="dash-stat-card"><span>Total Orders</span><strong>${myOrders.length}</strong><small class="dash-stat-sub">${myWish.length} saved in wishlist</small></div>
+      <div class="dash-stat-card"><span>Active Orders</span><strong>${activeOrders.length}</strong><small class="dash-stat-sub">${formatMoney(activeSpent)} in progress</small></div>
+      <div class="dash-stat-card"><span>Delivered Orders</span><strong>${deliveredOrders.length}</strong><small class="dash-stat-sub">${formatMoney(deliveredSpent)} completed</small></div>
+      <div class="dash-stat-card"><span>Total Spent</span><strong>${formatMoney(totalSpent)}</strong><small class="dash-stat-sub">${completionPct}% delivered</small></div>
     `;
 
-    $('buyerOrdersList').innerHTML = myOrders.length
-      ? myOrders.map((o) => renderOrderCardHtml(o, 'buyer')).join('')
-      : '<div class="empty-state"><h3>No orders yet</h3><p>Explore our marketplace to order fresh farm produce.</p></div>';
+    // Populate in-dashboard Shop Fresh Crops filters & grid
+    const shopCatSelect = $('buyerShopCategoryFilter');
+    if (shopCatSelect.options.length <= 1) {
+      shopCatSelect.innerHTML =
+        '<option value="All">All Categories</option>' +
+        CATEGORIES.map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+    }
+    const shopCat = shopCatSelect.value || 'All';
+    const shopQuery = ($('buyerShopSearch').value || '').trim().toLowerCase();
+    const shopSort = $('buyerShopSort').value || 'featured';
+    let shopList = state.products.filter((p) => {
+      if (shopCat !== 'All' && p.category !== shopCat) return false;
+      if (shopQuery) {
+        const hay = `${p.name} ${p.category} ${p.origin} ${p.farmerName}`.toLowerCase();
+        if (!hay.includes(shopQuery)) return false;
+      }
+      return true;
+    });
+    if (shopSort === 'price-asc') shopList = shopList.slice().sort((a, b) => a.price - b.price);
+    else if (shopSort === 'price-desc') shopList = shopList.slice().sort((a, b) => b.price - a.price);
+    else if (shopSort === 'rating') shopList = shopList.slice().sort((a, b) => b.rating - a.rating);
 
-    const wishProducts = state.products.filter((p) => state.wishlist.includes(p.id));
+    $('buyerShopGrid').innerHTML = shopList.length
+      ? shopList.slice(0, 24).map(renderProductCardHtml).join('')
+      : '<div class="empty-state" style="grid-column:1/-1;"><h3>No matching produce found</h3><p>Try another category or search term.</p></div>';
+
+    // Filter Buyer Orders
+    const orderFilter = $('buyerOrderStatusFilter').value || 'all';
+    const filteredOrders = myOrders.filter((o) => {
+      if (orderFilter === 'active') return o.stage < 4;
+      if (orderFilter === 'delivered') return o.stage === 4;
+      return true;
+    });
+
+    $('buyerOrdersList').innerHTML = filteredOrders.length
+      ? filteredOrders.map((o) => renderOrderCardHtml(o, 'buyer')).join('')
+      : '<div class="empty-state"><h3>No matching orders</h3><p>Shop fresh produce from the tab above to place your first farm-direct order.</p></div>';
+
+    const wishProducts = state.products.filter((p) => myWish.includes(p.id));
     $('buyerWishlistGrid').innerHTML = wishProducts.length
       ? wishProducts.map(renderProductCardHtml).join('')
       : '<div class="empty-state" style="grid-column:1/-1;"><h3>No saved items yet</h3><p>Tap the heart icon on any produce card to save it here.</p></div>';
@@ -2792,41 +3524,76 @@
 
     const myProducts = state.products.filter((p) => p.farmerId === user.id);
     const myOrders = state.orders.filter((o) => o.items.some((i) => i.farmerId === user.id));
-    const revenue = myOrders.reduce(
-      (sum, o) => sum + o.items.filter((i) => i.farmerId === user.id).reduce((s, i) => s + i.price * i.qty, 0),
-      0
-    );
-    const lowStock = myProducts.filter((p) => p.stock < 15).length;
+    const getMyOrderRev = (o) => o.items.filter((i) => i.farmerId === user.id).reduce((s, i) => s + i.price * i.qty, 0);
+    const activeSellerOrders = myOrders.filter((o) => o.stage < 4);
+    const deliveredSellerOrders = myOrders.filter((o) => o.stage === 4);
+    const deliveredRevenue = deliveredSellerOrders.reduce((sum, o) => sum + getMyOrderRev(o), 0);
+    const pendingRevenue = activeSellerOrders.reduce((sum, o) => sum + getMyOrderRev(o), 0);
+    const totalUnits = myProducts.reduce((s, p) => s + p.stock, 0);
+    const lowStock = myProducts.filter((p) => p.stock > 0 && p.stock < 15).length;
+    const outOfStock = myProducts.filter((p) => p.stock <= 0).length;
 
     $('sellerStatsGrid').innerHTML = `
-      <div class="dash-stat-card"><span>Farm Revenue</span><strong>${formatMoney(revenue)}</strong></div>
-      <div class="dash-stat-card"><span>Customer Orders</span><strong>${myOrders.length}</strong></div>
-      <div class="dash-stat-card"><span>Active Crops Listed</span><strong>${myProducts.length}</strong></div>
-      <div class="dash-stat-card"><span>Low Stock Alerts</span><strong>${lowStock}</strong></div>
+      <div class="dash-stat-card"><span>Delivered Revenue</span><strong>${formatMoney(deliveredRevenue)}</strong><small class="dash-stat-sub">${formatMoney(pendingRevenue)} pending delivery</small></div>
+      <div class="dash-stat-card"><span>Customer Orders</span><strong>${myOrders.length}</strong><small class="dash-stat-sub">${activeSellerOrders.length} active • ${deliveredSellerOrders.length} delivered</small></div>
+      <div class="dash-stat-card"><span>Active Crops Listed</span><strong>${myProducts.length}</strong><small class="dash-stat-sub">${totalUnits} units in stock</small></div>
+      <div class="dash-stat-card"><span>Low Stock Alerts</span><strong>${lowStock + outOfStock}</strong><small class="dash-stat-sub">${outOfStock} out of stock</small></div>
     `;
 
-    $('sellerOrdersList').innerHTML = myOrders.length
-      ? myOrders.map((o) => renderOrderCardHtml(o, 'seller')).join('')
-      : '<div class="empty-state"><h3>No orders for your farm yet</h3><p>Your fresh listings are live on the marketplace.</p></div>';
+    const sOrderFilter = $('sellerOrderStatusFilter').value || 'all';
+    const filteredOrders = myOrders.filter((o) => {
+      if (sOrderFilter === 'active') return o.stage < 4;
+      if (sOrderFilter === 'delivered') return o.stage === 4;
+      return true;
+    });
 
+    $('sellerOrdersList').innerHTML = filteredOrders.length
+      ? filteredOrders.map((o) => renderOrderCardHtml(o, 'seller')).join('')
+      : '<div class="empty-state"><h3>No matching farm orders</h3><p>Your fresh listings are live on the marketplace.</p></div>';
+
+    const sellerCatFilter = $('sellerCategoryFilter');
+    if (sellerCatFilter.options.length <= 1) {
+      sellerCatFilter.innerHTML =
+        '<option value="All">All Categories</option>' +
+        CATEGORIES.map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+    }
+    const selCat = sellerCatFilter.value || 'All';
     const q = ($('sellerProductSearch').value || '').toLowerCase();
-    const filteredProds = myProducts.filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
-    $('sellerProductsTbody').innerHTML = filteredProds
-      .map(
-        (p) => `
+    const filteredProds = myProducts.filter((p) => {
+      if (selCat !== 'All' && p.category !== selCat) return false;
+      if (q && !p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    $('sellerProductsTbody').innerHTML = filteredProds.length
+      ? filteredProds
+          .map(
+            (p) => {
+              const pStats = getProductPurchaseStats(p.id);
+              return `
       <tr>
         <td><div class="table-prod-cell"><img data-prod-img="${p.id}" src="${getProductImage(p)}" alt=""/><div><strong>${escapeHtml(p.name)}</strong><br/><small>${escapeHtml(p.unit)}</small></div></div></td>
         <td>${escapeHtml(p.category)}</td>
         <td>${formatMoney(p.price)}</td>
-        <td><strong>${p.stock}</strong></td>
+        <td>
+          <div class="stock-inline-group">
+            <button type="button" class="stock-mini-btn" data-seller-stock-adj="${p.id}" data-delta="-5" title="Decrease stock by 5">-5</button>
+            <strong>${p.stock}</strong>
+            <button type="button" class="stock-mini-btn" data-seller-stock-adj="${p.id}" data-delta="5" title="Increase stock by 5">+5</button>
+            ${p.stock < 15 ? '<span class="stock-low-tag">Low</span>' : ''}
+          </div>
+        </td>
+        <td><strong>${pStats.buyersCount}</strong> ${pStats.buyersCount === 1 ? 'buyer' : 'buyers'} (${pStats.unitsSold} sold)<br/><small class="buyer-names-sub">${pStats.buyerSummaries.length ? escapeHtml(pStats.buyerSummaries.join(', ')) : 'No buyers yet'}</small></td>
         <td>★ ${p.rating}</td>
         <td>
           <button type="button" class="btn btn-outline btn-sm" data-seller-edit="${p.id}">Edit</button>
           <button type="button" class="btn btn-danger-outline btn-sm" data-seller-del="${p.id}">Delete</button>
         </td>
-      </tr>`
-      )
-      .join('');
+      </tr>`;
+            }
+          )
+          .join('')
+      : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">No matching products found. Click "➕ List New Product" to add fresh harvests.</td></tr>';
 
     // Populate category dropdown in Add Product form
     const catSelect = $('prodCategory');
@@ -2842,6 +3609,52 @@
     $('sellerProfLocation').value = user.location || '';
     $('sellerProfPhone').value = user.phone || '';
     $('sellerProfSpecialty').value = user.specialty || '';
+  }
+
+  // --- DELIVERY PARTNER DASHBOARD ---
+  function renderDeliveryDashboard() {
+    const user = getCurrentUser();
+    if (!user || user.role !== 'delivery') return;
+
+    const isOnDuty = user.onDuty !== false;
+    $('deliveryWelcomeHeading').textContent = `${user.name} — Delivery Hub`;
+    $('deliveryStatusSubtitle').textContent = `🚚 ${user.vehicle || 'Cold-Chain Van'} • 📍 ${user.location || 'Regional Route'} • ${isOnDuty ? '🟢 On Duty' : '⏸️ Off Duty'}`;
+    $('deliveryToggleStatusBtn').textContent = isOnDuty ? '🟢 On Duty' : '⏸️ Off Duty';
+
+    const assignedOrders = state.orders.filter((o) => o.driverId === user.id);
+    const activeAssigned = assignedOrders.filter((o) => o.stage < 4);
+    const completedAssigned = assignedOrders.filter((o) => o.stage === 4);
+    const availableOrders = state.orders.filter((o) => !o.driverId && o.stage < 4);
+    const earnedPayout = completedAssigned.reduce((s, o) => s + getOrderDeliveryPayout(o), 0);
+    const pendingPayout = activeAssigned.reduce((s, o) => s + getOrderDeliveryPayout(o), 0);
+    const completionRate = assignedOrders.length ? Math.round((completedAssigned.length / assignedOrders.length) * 100) : 0;
+
+    $('deliveryStatsGrid').innerHTML = `
+      <div class="dash-stat-card"><span>Assigned Deliveries</span><strong>${assignedOrders.length}</strong><small class="dash-stat-sub">${availableOrders.length} open pickup(s)</small></div>
+      <div class="dash-stat-card"><span>Pending / In Transit</span><strong>${activeAssigned.length}</strong><small class="dash-stat-sub">${formatMoney(pendingPayout)} pending payout</small></div>
+      <div class="dash-stat-card"><span>Completed Drops</span><strong>${completedAssigned.length}</strong><small class="dash-stat-sub">${completionRate}% completion rate</small></div>
+      <div class="dash-stat-card"><span>Earned Payouts</span><strong>${formatMoney(earnedPayout)}</strong><small class="dash-stat-sub">From ${completedAssigned.length} delivered order(s)</small></div>
+    `;
+
+    const filterVal = $('deliveryAssignedFilter').value || 'all';
+    const filteredAssigned = assignedOrders.filter((o) => {
+      if (filterVal === 'active') return o.stage < 4;
+      if (filterVal === 'delivered') return o.stage === 4;
+      return true;
+    });
+
+    $('deliveryAssignedList').innerHTML = filteredAssigned.length
+      ? filteredAssigned.map((o) => renderOrderCardHtml(o, 'delivery')).join('')
+      : '<div class="empty-state"><h3>No assigned deliveries here</h3><p>Check "Available Pickups" to claim an open farm-to-door order.</p></div>';
+
+    $('deliveryAvailableList').innerHTML = availableOrders.length
+      ? availableOrders.map((o) => renderOrderCardHtml(o, 'delivery-open')).join('')
+      : '<div class="empty-state"><h3>All pickups are claimed</h3><p>New orders placed by buyers will appear here for pickup.</p></div>';
+
+    $('delProfName').value = user.name || '';
+    $('delProfPhone').value = user.phone || '';
+    $('delProfVehicle').value = user.vehicle || '';
+    $('delProfZone').value = user.location || '';
   }
 
   // --- ADMIN DASHBOARD ---
@@ -3213,13 +4026,14 @@
       const btn = e.target.closest('.role-option');
       if (!btn) return;
       ui.authRole = btn.dataset.role;
+      $('loginEmail').value = '';
+      $('loginPassword').value = '';
       syncAuthModalUI();
     });
+    $('loginEmail').addEventListener('input', syncDemoButtonState);
+    $('loginPassword').addEventListener('input', syncDemoButtonState);
     document.querySelectorAll('[data-demo-role]').forEach((btn) =>
       btn.addEventListener('click', () => loginWithDemo(btn.dataset.demoRole))
-    );
-    document.querySelectorAll('[data-open-auth]').forEach((btn) =>
-      btn.addEventListener('click', () => openAuthModal('login', btn.dataset.openAuth))
     );
 
     $('loginForm').addEventListener('submit', (e) => {
@@ -3228,14 +4042,20 @@
       const pass = $('loginPassword').value;
       const found = state.users.find((u) => u.email.toLowerCase() === email && u.password === pass);
       if (!found) {
-        showToast('Invalid email or password. Try a Demo button below!');
+        showToast('Invalid email or password. Try the Demo button below!');
         return;
       }
       if (found.status === 'suspended') {
         showToast('This account has been suspended by Admin.');
         return;
       }
-      state.currentUserId = found.id;
+      if (found.role !== ui.authRole && found.role !== 'admin') {
+        const expectedName =
+          found.role === 'seller' ? 'Seller / Farmer' : found.role === 'delivery' ? 'Delivery Partner' : 'Buyer';
+        showToast(`This account is a ${expectedName} account. Please open ${expectedName} Login!`);
+        return;
+      }
+      setCurrentUserId(found.id);
       saveState();
       closeModal('authModal');
       showToast(`Welcome back, ${found.name}!`);
@@ -3256,14 +4076,16 @@
         phone: $('regPhone').value.trim(),
         email,
         password: $('regPassword').value,
-        location: $('regLocation').value.trim(),
+        location: ui.authRole === 'delivery' ? $('regDeliveryZone').value.trim() || $('regLocation').value.trim() : $('regLocation').value.trim(),
         address: $('regAddress').value.trim() || $('regLocation').value.trim(),
         farmName: ui.authRole === 'seller' ? $('regFarmName').value.trim() || `${$('regName').value.trim()}'s Farm` : undefined,
         specialty: ui.authRole === 'seller' ? $('regCrops').value.trim() || 'Fresh Seasonal Harvests' : undefined,
+        vehicle: ui.authRole === 'delivery' ? $('regVehicle').value.trim() || 'Cold-Chain Delivery Van' : undefined,
+        onDuty: ui.authRole === 'delivery' ? true : undefined,
         status: ui.authRole === 'seller' ? 'verified' : 'active'
       };
       state.users.push(newUser);
-      state.currentUserId = newUser.id;
+      setCurrentUserId(newUser.id);
       saveState();
       closeModal('authModal');
       showToast(`Account created! Welcome to Crop 2Market, ${newUser.name}.`);
@@ -3286,29 +4108,61 @@
     $('checkoutForm').addEventListener('submit', processCheckoutSubmission);
 
     // Tracking Modal Controls
+    $('mapModeSwitch').addEventListener('click', (e) => {
+      const modeBtn = e.target.closest('[data-map-mode]');
+      if (!modeBtn) return;
+      ui.mapMode = modeBtn.dataset.mapMode === 'world' ? 'world' : 'india';
+      renderTrackingView(false);
+    });
+    $('toggleMapStyleBtn').addEventListener('click', () => {
+      if (typeof L === 'undefined') {
+        ui.mapRenderer = 'vector';
+        showToast('Showing offline Vector Map (street tiles require internet).');
+      } else {
+        ui.mapRenderer = ui.mapRenderer === 'leaflet' ? 'vector' : 'leaflet';
+      }
+      renderTrackingView(false);
+    });
+    $('toggleLiveGpsBtn').addEventListener('click', () => {
+      ui.liveGpsEnabled = !ui.liveGpsEnabled;
+      renderTrackingView(false);
+      if (ui.liveGpsEnabled) startLiveTrackingTicker();
+      else stopLiveTrackingTicker();
+    });
     $('trackOrderSearchForm').addEventListener('submit', (e) => {
       e.preventDefault();
       ui.trackingOrderId = $('trackOrderIdInput').value.trim();
-      renderTrackingView();
+      ui.liveProgressOffset = 0;
+      renderTrackingView(false);
     });
     $('mapZoomInBtn').addEventListener('click', () => {
-      ui.mapZoom = Math.min(1.75, +(ui.mapZoom + 0.2).toFixed(2));
-      $('orderTrackingSvg').style.transform = `scale(${ui.mapZoom})`;
+      if (typeof L !== 'undefined' && ui.mapRenderer === 'leaflet' && leafletMapInstance) {
+        leafletMapInstance.zoomIn();
+      } else {
+        ui.mapZoom = Math.min(1.75, +(ui.mapZoom + 0.2).toFixed(2));
+        $('orderTrackingSvg').style.transform = `scale(${ui.mapZoom})`;
+      }
     });
     $('mapZoomOutBtn').addEventListener('click', () => {
-      ui.mapZoom = Math.max(0.85, +(ui.mapZoom - 0.2).toFixed(2));
-      $('orderTrackingSvg').style.transform = `scale(${ui.mapZoom})`;
+      if (typeof L !== 'undefined' && ui.mapRenderer === 'leaflet' && leafletMapInstance) {
+        leafletMapInstance.zoomOut();
+      } else {
+        ui.mapZoom = Math.max(0.85, +(ui.mapZoom - 0.2).toFixed(2));
+        $('orderTrackingSvg').style.transform = `scale(${ui.mapZoom})`;
+      }
     });
     $('mapResetBtn').addEventListener('click', () => {
       ui.mapZoom = 1;
       $('orderTrackingSvg').style.transform = 'scale(1)';
+      renderTrackingView(false);
     });
     $('simulateStepBtn').addEventListener('click', () => {
       const order = state.orders.find((o) => o.id === ui.trackingOrderId);
       if (order && order.stage < 4) {
         order.stage += 1;
-        saveState();
-        renderTrackingView();
+        ui.liveProgressOffset = 0;
+        syncAllDashboards();
+        renderTrackingView(false);
         showToast(`Order ${order.id} updated: ${ORDER_STAGES[order.stage].label}`);
       }
     });
@@ -3316,7 +4170,15 @@
     // Dashboard Tabs
     setupDashTabs('buyerTabs');
     setupDashTabs('sellerTabs');
+    setupDashTabs('deliveryTabs');
     setupDashTabs('adminTabs');
+
+    // Buyer Dashboard Controls
+    $('buyerOpenCartBtn').addEventListener('click', openCartDrawer);
+    $('buyerShopSearch').addEventListener('input', renderBuyerDashboard);
+    $('buyerShopCategoryFilter').addEventListener('change', renderBuyerDashboard);
+    $('buyerShopSort').addEventListener('change', renderBuyerDashboard);
+    $('buyerOrderStatusFilter').addEventListener('change', renderBuyerDashboard);
 
     // Buyer Profile Save
     $('buyerProfileForm').addEventListener('submit', (e) => {
@@ -3416,6 +4278,12 @@
       $('sellerCancelEditBtn').classList.add('hidden');
     });
 
+    $('sellerQuickAddBtn').addEventListener('click', () => {
+      $('sellerCancelEditBtn').click();
+      document.querySelector('#sellerTabs [data-tab="seller-add"]').click();
+    });
+    $('sellerOrderStatusFilter').addEventListener('change', renderSellerDashboard);
+    $('sellerCategoryFilter').addEventListener('change', renderSellerDashboard);
     $('sellerProductSearch').addEventListener('input', renderSellerDashboard);
 
     $('sellerProfileForm').addEventListener('submit', (e) => {
@@ -3433,6 +4301,30 @@
       showToast('Farm profile updated!');
     });
 
+    // Delivery Partner controls
+    $('deliveryToggleStatusBtn').addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (!user || user.role !== 'delivery') return;
+      user.onDuty = user.onDuty === false;
+      saveState();
+      renderDeliveryDashboard();
+      showToast(user.onDuty ? 'You are now On Duty for pickups!' : 'Status set to Off Duty.');
+    });
+    $('deliveryAssignedFilter').addEventListener('change', renderDeliveryDashboard);
+    $('deliveryProfileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user || user.role !== 'delivery') return;
+      user.name = $('delProfName').value.trim();
+      user.phone = $('delProfPhone').value.trim();
+      user.vehicle = $('delProfVehicle').value.trim();
+      user.location = $('delProfZone').value.trim();
+      saveState();
+      updateNavUI();
+      renderDeliveryDashboard();
+      showToast('Delivery partner profile updated!');
+    });
+
     // Admin controls
     $('adminUserRoleFilter').addEventListener('change', renderAdminDashboard);
     $('adminProductSearch').addEventListener('input', renderAdminDashboard);
@@ -3440,7 +4332,7 @@
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
       const admin = state.users.find((u) => u.role === 'admin');
-      state.currentUserId = admin.id;
+      setCurrentUserId(admin.id);
       saveState();
       renderStorefront();
       renderAdminDashboard();
@@ -3459,6 +4351,13 @@
 
     // Delegated Global Click Handler for Dynamic Cards & Tables
     document.addEventListener('click', (e) => {
+      const openAuthBtn = e.target.closest('[data-open-auth]');
+      if (openAuthBtn) {
+        if ($('mobileMenu')) $('mobileMenu').classList.remove('open');
+        openAuthModal('login', openAuthBtn.dataset.openAuth || 'buyer');
+        return;
+      }
+
       const catEl = e.target.closest('[data-select-category], [data-footer-cat]');
       if (catEl) {
         ui.category = catEl.dataset.selectCategory || catEl.dataset.footerCat;
@@ -3483,17 +4382,16 @@
       if (wishBtn) {
         e.stopPropagation();
         const pid = wishBtn.dataset.toggleWish;
-        const idx = state.wishlist.indexOf(pid);
+        const userWish = getWishlist();
+        const idx = userWish.indexOf(pid);
         if (idx >= 0) {
-          state.wishlist.splice(idx, 1);
+          userWish.splice(idx, 1);
           showToast('Removed from saved produce.');
         } else {
-          state.wishlist.push(pid);
+          userWish.push(pid);
           showToast('Saved to wishlist ❤️');
         }
-        saveState();
-        renderCatalog();
-        if (ui.activeView === 'buyer') renderBuyerDashboard();
+        syncAllDashboards();
         return;
       }
 
@@ -3572,16 +4470,113 @@
         return;
       }
 
-      // Advance order status (Seller / Admin)
+      // Buyer Reorder & Cancel Order
+      const reorderBtn = e.target.closest('[data-reorder]');
+      if (reorderBtn) {
+        const order = state.orders.find((o) => o.id === reorderBtn.dataset.reorder);
+        if (order) {
+          let addedCount = 0;
+          order.items.forEach((item) => {
+            const prod = state.products.find((p) => p.id === item.productId);
+            if (prod && prod.stock > 0) {
+              const existing = state.cart.find((c) => c.productId === prod.id);
+              if (existing) existing.qty = Math.min(prod.stock, existing.qty + item.qty);
+              else state.cart.push({ productId: prod.id, qty: Math.min(prod.stock, item.qty) });
+              addedCount++;
+            }
+          });
+          if (addedCount > 0) {
+            saveState();
+            updateNavUI();
+            openCartDrawer();
+            showToast(`Added ${addedCount} item(s) from ${order.id} to your basket!`);
+          } else {
+            showToast('Items from this order are currently out of stock.');
+          }
+        }
+        return;
+      }
+
+      const cancelOrderBtn = e.target.closest('[data-cancel-order]');
+      if (cancelOrderBtn) {
+        const idx = state.orders.findIndex((o) => o.id === cancelOrderBtn.dataset.cancelOrder);
+        if (idx >= 0) {
+          const ord = state.orders[idx];
+          if (ord.stage > 0) {
+            showToast('Orders already packed or in transit cannot be cancelled.');
+            return;
+          }
+          ord.items.forEach((item) => {
+            const prod = state.products.find((p) => p.id === item.productId);
+            if (prod) prod.stock += item.qty;
+          });
+          state.orders.splice(idx, 1);
+          syncAllDashboards();
+          showToast(`Order ${ord.id} cancelled & stock restored.`);
+        }
+        return;
+      }
+
+      // Advance order status (Seller / Delivery / Admin)
       const advBtn = e.target.closest('[data-advance-order]');
       if (advBtn) {
         const order = state.orders.find((o) => o.id === advBtn.dataset.advanceOrder);
         if (order && order.stage < 4) {
           order.stage += 1;
-          saveState();
+          const actor = getCurrentUser();
+          if (actor && actor.role === 'delivery') {
+            order.driverId = actor.id;
+            order.driver = { name: actor.name, phone: actor.phone, vehicle: actor.vehicle || 'C2M Cold-Chain Van' };
+          }
+          syncAllDashboards();
           showToast(`Order ${order.id} advanced to "${ORDER_STAGES[order.stage].label}"`);
-          if (ui.activeView === 'seller') renderSellerDashboard();
-          if (ui.activeView === 'admin') renderAdminDashboard();
+        }
+        return;
+      }
+
+      // Delivery Partner direct Mark Delivered action
+      const deliveredBtn = e.target.closest('[data-mark-delivered]');
+      if (deliveredBtn) {
+        const order = state.orders.find((o) => o.id === deliveredBtn.dataset.markDelivered);
+        if (order && order.stage < 4) {
+          order.stage = 4;
+          const actor = getCurrentUser();
+          if (actor && actor.role === 'delivery') {
+            order.driverId = actor.id;
+            order.driver = { name: actor.name, phone: actor.phone, vehicle: actor.vehicle || 'C2M Cold-Chain Van' };
+          }
+          syncAllDashboards();
+          showToast(`Order ${order.id} marked as Delivered ✅ Buyer, Seller & Delivery stats updated!`);
+        }
+        return;
+      }
+
+      // Claim open pickup (Delivery Partner)
+      const claimBtn = e.target.closest('[data-claim-delivery]');
+      if (claimBtn) {
+        const actor = getCurrentUser();
+        const order = state.orders.find((o) => o.id === claimBtn.dataset.claimDelivery);
+        if (actor && actor.role === 'delivery' && order) {
+          order.driverId = actor.id;
+          order.driver = { name: actor.name, phone: actor.phone, vehicle: actor.vehicle || 'C2M Cold-Chain Van' };
+          if (order.stage === 0) order.stage = 1;
+          syncAllDashboards();
+          showToast(`Order ${order.id} assigned to you for delivery!`);
+        }
+        return;
+      }
+
+      // Seller quick stock +/- adjustment
+      const stockAdjBtn = e.target.closest('[data-seller-stock-adj]');
+      if (stockAdjBtn) {
+        const prod = state.products.find((p) => p.id === stockAdjBtn.dataset.sellerStockAdj);
+        const delta = Number(stockAdjBtn.dataset.delta || 0);
+        if (prod && delta) {
+          prod.stock = Math.max(0, prod.stock + delta);
+          saveState();
+          renderStorefront();
+          renderSellerDashboard();
+          showToast(`Updated ${prod.name} stock to ${prod.stock}.`);
         }
         return;
       }
@@ -3672,6 +4667,21 @@
     applyLanguage();
     renderStorefront();
     bindEvents();
+    const initialTabUser = getCurrentUser();
+    if (initialTabUser) {
+      switchView(initialTabUser.role);
+    }
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          state = loadState();
+          syncAllDashboards(true);
+          if (!$('trackingModal').classList.contains('hidden')) {
+            renderTrackingView();
+          }
+        }
+      });
+    }
     hydrateHeroBackground();
     hydrateRealProductPhotos();
   }
